@@ -16,9 +16,9 @@
         .neon-border-pink { border: 1px solid #f0f; box-shadow: 0 0 10px rgba(255, 0, 255, 0.3), inset 0 0 10px rgba(255, 0, 255, 0.2); }
         .neon-text { color: #0ff; text-shadow: 0 0 8px rgba(0, 255, 255, 0.8); }
         .neon-text-pink { color: #f0f; text-shadow: 0 0 8px rgba(255, 0, 255, 0.8); }
-        .cyber-btn { background: rgba(0, 255, 255, 0.1); border: 1px solid #0ff; color: #0ff; text-transform: uppercase; transition: 0.3s; }
+        .cyber-btn { background: rgba(0, 255, 255, 0.1); border: 1px solid #0ff; color: #0ff; text-transform: uppercase; transition: 0.3s; cursor: pointer; }
         .cyber-btn:hover { background: #0ff; color: #000; box-shadow: 0 0 20px #0ff; }
-        .cyber-btn-pink { background: rgba(255, 0, 255, 0.1); border: 1px solid #f0f; color: #f0f; text-transform: uppercase; transition: 0.3s; }
+        .cyber-btn-pink { background: rgba(255, 0, 255, 0.1); border: 1px solid #f0f; color: #f0f; text-transform: uppercase; transition: 0.3s; cursor: pointer; }
         .cyber-btn-pink:hover { background: #f0f; color: #000; box-shadow: 0 0 20px #f0f; }
         .cyber-input { background: rgba(0, 20, 30, 0.8); border: 1px solid #058; color: #0ff; outline: none; transition: 0.3s; }
         .cyber-input:focus { border-color: #0ff; box-shadow: 0 0 15px rgba(0, 255, 255, 0.5); }
@@ -38,7 +38,7 @@
 </head>
 <body class="min-h-screen bg-[url('https://www.transparenttextures.com/patterns/black-scales.png')]">
 
-    <!-- 1. АВТОРИЗАЦИЯ ТЕРЕЗЕСІ -->
+    <!-- 1. АВТОРИЗАЦИЯ ТЕРЕЗЕСІ (Қайта қосылды және жөнделді) -->
     <div id="loginSection" class="min-h-screen flex flex-col items-center justify-center p-4">
         <div class="cyber-panel neon-border p-8 w-full max-w-md text-center relative overflow-hidden">
             <div class="absolute top-0 left-0 w-full h-1 bg-[#0ff] shadow-[0_0_15px_#0ff]"></div>
@@ -49,28 +49,29 @@
                 <label class="text-[10px] uppercase text-[#0ff] opacity-70 tracking-widest">Оператордың идентификаторы:</label>
                 <input type="text" id="usernameInput" placeholder="Аты-жөніңізді енгізіңіз..." class="cyber-input w-full p-3 mt-1 uppercase text-sm">
             </div>
-            <button onclick="login()" class="cyber-btn w-full py-3 font-bold text-lg tracking-widest">СИСТЕМАҒА КІРУ</button>
+            <button type="button" onclick="login()" class="cyber-btn w-full py-3 font-bold text-lg tracking-widest">СИСТЕМАҒА КІРУ</button>
         </div>
     </div>
 
-    <!-- 2. НЕГІЗГІ ТЕРМИНАЛ (ДЭШБОРД) -->
-    <div id="mainApp" class="hidden max-w-7xl mx-auto p-4 grid grid-cols-1 lg:grid-cols-4 gap-6">
+    <!-- 2. НЕГІЗГІ ТЕРМИНАЛ (Жасырын тұрады, кірген соң ашылады) -->
+    <div id="mainApp" class="hidden max-w-7xl mx-auto p-4 grid grid-cols-1 lg:grid-cols-4 gap-6 mt-4">
         
         <!-- СОЛ ЖАҚ: СТАТУС & ТАРИХ -->
         <div class="lg:col-span-1 cyber-panel neon-border p-5 h-fit">
-            <h2 class="text-2xl font-bold neon-text uppercase border-b border-[#058] pb-2">GeoCheck AI</h2>
+            <h2 class="text-2xl font-bold neon-text uppercase border-b border-[#058] pb-2 glitch-anim">GeoCheck.AI</h2>
             <div class="mt-4 text-sm">
                 <div class="text-[#08f]">ОПЕРАТОР: <span id="userNameDisplay" class="neon-text-pink font-bold"></span></div>
                 <div class="text-[#08f]">СТАТУС: <span class="text-[#0f0]">ОНЛАЙН 🟢</span></div>
             </div>
             
-            <button onclick="logout()" class="text-xs text-[#f00] hover:text-[#f0f] hover:underline mt-4 uppercase tracking-widest">>> Сессияны үзу</button>
+            <button type="button" onclick="logout()" class="text-xs text-[#f00] hover:text-[#f0f] hover:underline mt-4 uppercase tracking-widest bg-transparent border-none cursor-pointer">>> Сессияны үзу (Шығу)</button>
 
             <div class="mt-8">
                 <h3 class="font-bold text-[#0ff] mb-3 uppercase tracking-widest text-sm bg-[#058] inline-block px-2 py-1">/// Жад логтары (Тарих)</h3>
-                <ul id="historyList" class="space-y-3 text-xs">
-                    <li class="text-[#058] italic">Жад бос...</li>
+                <ul id="historyList" class="space-y-3 text-xs max-h-64 overflow-y-auto pr-2">
+                    <li class="text-[#058] italic" id="emptyHistory">Жад бос...</li>
                 </ul>
+                <button type="button" onclick="clearHistory()" class="mt-4 text-[10px] text-[#f00] hover:text-[#f0f] uppercase tracking-widest bg-transparent border-none cursor-pointer">>> Тарихты тазалау</button>
             </div>
         </div>
 
@@ -87,25 +88,25 @@
             <div class="cyber-panel neon-border-pink p-5">
                 <h3 class="text-sm font-bold neon-text-pink mb-4 uppercase tracking-widest">⚡ Жылдам Сценарийлер (Бір басумен тексеру)</h3>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <button onclick="loadScenario('20-315-024-118', 'Ақсай 3А')" class="cyber-btn-pink p-2 text-xs">
-                        [01] Қызыл сызық тәуекелі (Ақсай 3А)
+                    <button type="button" onclick="loadScenario('20-315-024-118', 'Ақсай 3А')" class="cyber-btn-pink p-2 text-xs text-center">
+                        [01] Қызыл сызық тәуекелі (Ақсай)
                     </button>
-                    <button onclick="loadScenario('20-315-089-402', 'Бостандық ауданы')" class="cyber-btn-pink p-2 text-xs">
+                    <button type="button" onclick="loadScenario('20-315-089-402', 'Бостандық ауданы')" class="cyber-btn-pink p-2 text-xs text-center">
                         [02] Таза учаске (Бостандық)
                     </button>
-                    <button onclick="loadScenario('20-315-011-774', 'Қарасай ауданы')" class="cyber-btn-pink p-2 text-xs">
+                    <button type="button" onclick="loadScenario('20-315-011-774', 'Қарасай ауданы')" class="cyber-btn-pink p-2 text-xs text-center">
                         [03] Қорғау аймағы / Арест (Қарасай)
                     </button>
                 </div>
             </div>
 
-            <!-- ЖАҢА СЦЕНАРИЙЛЕР (ҚОЛМЕН ҚОСУ) -->
+            <!-- ЖАҢА СЦЕНАРИЙЛЕР (ЛЮБОЙ СЦЕНАРИЙ ҚОСУ) -->
             <div class="cyber-panel neon-border p-5">
-                <h3 class="text-sm font-bold neon-text mb-4 uppercase tracking-widest">🎯 Жаңа учаскені тексеру (Қолмен енгізу)</h3>
+                <h3 class="text-sm font-bold neon-text mb-4 uppercase tracking-widest">🎯 Кез келген учаскені тексеру (Қолмен енгізу)</h3>
                 <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
-                    <input type="text" id="cadastralInput" placeholder="Кадастр: 20-315-024-118" class="cyber-input p-3 col-span-2 text-sm uppercase">
+                    <input type="text" id="cadastralInput" placeholder="Кадастр (Мыс: 20-315-024-118)" class="cyber-input p-3 col-span-2 text-sm uppercase">
                     <input type="text" id="addressInput" placeholder="Аудан / Мекенжай" class="cyber-input p-3 col-span-2 text-sm uppercase">
-                    <button onclick="startAICheck()" id="checkBtn" class="cyber-btn p-3 font-bold col-span-1">
+                    <button type="button" onclick="startAICheck()" id="checkBtn" class="cyber-btn p-3 font-bold col-span-1 text-center">
                         СКАНЕРЛЕУ
                     </button>
                 </div>
@@ -131,13 +132,13 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <!-- ҚАДІМГІ GIS КАРТА -->
                     <div class="cyber-panel neon-border p-2">
-                        <h3 class="font-bold text-[#0ff] mb-3 uppercase tracking-widest text-sm">🗺️ Карта көрінісі</h3>
+                        <h3 class="font-bold text-[#0ff] mb-3 uppercase tracking-widest text-sm pl-2 pt-2">🗺️ Карта көрінісі</h3>
                         <div id="map"></div>
                     </div>
 
                     <!-- ТӘУЕКЕЛ ГРАФИГІ -->
                     <div class="cyber-panel neon-border p-5 flex flex-col items-center justify-center">
-                        <h3 class="font-bold text-[#0ff] mb-2 uppercase tracking-widest text-sm">Қауіпсіздік Индексі: <span id="scoreText" class="neon-text text-xl">0</span>%</h3>
+                        <h3 class="font-bold text-[#0ff] mb-2 uppercase tracking-widest text-sm text-center">Қауіпсіздік Индексі: <span id="scoreText" class="neon-text text-xl">0</span>%</h3>
                         <div class="relative h-48 w-full flex items-center justify-center">
                             <canvas id="riskChart"></canvas>
                         </div>
@@ -153,54 +154,77 @@
         let map = null;
         let marker = null;
         let riskChartInstance = null;
+        let currentUser = null;
 
-        // Авторизация логикасы
+        // Бастапқы жүктеу
         window.onload = () => {
-            const user = localStorage.getItem('geoUser');
             const savedKey = localStorage.getItem('geoApiKey');
             if (savedKey) document.getElementById('apiKeyInput').value = savedKey;
             
+            const user = localStorage.getItem('geoUser');
             if (user) {
-                document.getElementById('loginSection').classList.add('hidden');
-                document.getElementById('mainApp').classList.remove('hidden');
-                document.getElementById('userNameDisplay').innerText = user;
-                loadHistory();
+                showMainApp(user);
             }
         };
 
-        function saveApiKey() {
-            localStorage.setItem('geoApiKey', document.getElementById('apiKeyInput').value.trim());
-        }
-
+        // Логин функциясы (Бетті қайта жүктемей бірден ашады)
         function login() {
             const name = document.getElementById('usernameInput').value.trim();
             if (name) {
                 localStorage.setItem('geoUser', name);
-                location.reload();
+                showMainApp(name);
             } else {
-                alert("Идентификаторды енгізу міндетті!");
+                alert("Идентификаторды (Аты-жөніңізді) енгізу міндетті!");
             }
         }
 
+        // Негізгі жүйені көрсету
+        function showMainApp(name) {
+            currentUser = name;
+            document.getElementById('loginSection').classList.add('hidden');
+            document.getElementById('mainApp').classList.remove('hidden');
+            document.getElementById('userNameDisplay').innerText = name;
+            loadHistory();
+        }
+
+        // Шығу
         function logout() {
             localStorage.removeItem('geoUser');
-            location.reload();
+            document.getElementById('mainApp').classList.add('hidden');
+            document.getElementById('loginSection').classList.remove('hidden');
+            document.getElementById('usernameInput').value = '';
+            document.getElementById('resultsArea').classList.add('hidden');
+            document.getElementById('cadastralInput').value = '';
+            document.getElementById('addressInput').value = '';
+        }
+
+        function saveApiKey() {
+            localStorage.setItem('geoApiKey', document.getElementById('apiKeyInput').value.trim());
         }
 
         // Дайын сценарийді жүктеп, бірден тексеру
         function loadScenario(cadastral, address) {
             document.getElementById('cadastralInput').value = cadastral;
             document.getElementById('addressInput').value = address;
-            startAICheck(); // Бірден скандейді
+            startAICheck();
         }
 
+        // Әр адамның жеке тарихын жүктеу
         function loadHistory() {
-            const history = JSON.parse(localStorage.getItem('geoHistory')) || [];
+            if (!currentUser) return;
+            // Тарих кілттері пайдаланушының атына байланысты сақталады
+            const historyKey = 'geoHistory_' + currentUser;
+            const history = JSON.parse(localStorage.getItem(historyKey)) || [];
             const list = document.getElementById('historyList');
-            if (history.length === 0) return;
+            
+            if (history.length === 0) {
+                list.innerHTML = '<li class="text-[#058] italic" id="emptyHistory">Жад бос...</li>';
+                return;
+            }
+            
             list.innerHTML = '';
-            history.slice(-10).reverse().forEach(item => {
-                list.innerHTML += `<li class="p-2 border-l border-[#0ff] bg-[rgba(0,255,255,0.05)]">
+            history.slice(-15).reverse().forEach(item => {
+                list.innerHTML += `<li class="p-2 border-l border-[#0ff] bg-[rgba(0,255,255,0.05)] mb-2">
                     <div class="font-bold text-[#0ff]">> ${item.cadastral}</div>
                     <div class="text-[#08f] opacity-70">${item.address}</div>
                     <div class="text-[10px] text-[#555] mt-1">${item.date}</div>
@@ -209,9 +233,18 @@
         }
 
         function saveToHistory(cadastral, address) {
-            let history = JSON.parse(localStorage.getItem('geoHistory')) || [];
+            if (!currentUser) return;
+            const historyKey = 'geoHistory_' + currentUser;
+            let history = JSON.parse(localStorage.getItem(historyKey)) || [];
             history.push({ cadastral, address, date: new Date().toLocaleString() });
-            localStorage.setItem('geoHistory', JSON.stringify(history));
+            localStorage.setItem(historyKey, JSON.stringify(history));
+            loadHistory();
+        }
+        
+        function clearHistory() {
+            if (!currentUser) return;
+            const historyKey = 'geoHistory_' + currentUser;
+            localStorage.removeItem(historyKey);
             loadHistory();
         }
 
@@ -241,7 +274,8 @@
             if (marker) map.removeLayer(marker);
             marker = L.marker(coords).addTo(map).bindPopup(`<b>Мақсатты аумақ:</b><br>${cadastral}`).openPopup();
             
-            setTimeout(() => { map.invalidateSize(); }, 250);
+            // Картаның дұрыс жүктелуі үшін
+            setTimeout(() => { map.invalidateSize(); }, 300);
 
             // Неон График
             const ctx = document.getElementById('riskChart').getContext('2d');
@@ -295,11 +329,42 @@
             checkBtn.innerText = "СКАНИРЛЕУ...";
             aiLoading.classList.remove('hidden');
             aiResponse.innerHTML = "";
-            document.getElementById('aiBox').scrollIntoView({ behavior: 'smooth' });
+            
+            setTimeout(() => {
+                document.getElementById('aiBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 100);
 
             const promptContext = `Сен "GeoCheck AI" сарапшысың. Өте нақты, заңгерлік және техникалық тілмен жауап бер. 
 Объект: ${cadastral}, Мекенжай: ${address}. 
 Осы жерді алу/құрылыс кезіндегі басты 3-4 қауіпті (қызыл сызық, арест, мақсаты) талдап бер. Форматың терминал стилінде болсын.`;
 
             try {
-                const response = await fetch(`
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contents: [{ parts: [{ text: promptContext }] }] })
+                });
+                
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error?.message || "Белгісіз қате");
+
+                const rawText = data.candidates[0].content.parts[0].text;
+                const formatted = rawText
+                    .replace(/\*\*(.*?)\*\*/g, '<span class="text-[#0f0] font-bold">$1</span>')
+                    .replace(/\n/g, '<br>');
+
+                aiResponse.innerHTML = `<span class="text-[#0f0]">> АНАЛИЗ АЯҚТАЛДЫ:</span><br><br>${formatted}`;
+                saveToHistory(cadastral, address);
+
+            } catch (error) {
+                aiResponse.innerHTML = `<div class="text-[#f00] font-bold glitch-anim">> СИСТЕМАЛЫҚ ҚАТЕ: ${error.message}</div>
+                <div class="text-[#f00] text-xs mt-2">API кілт дұрыстығын тексеріңіз.</div>`;
+            } finally {
+                checkBtn.disabled = false;
+                checkBtn.innerText = "СКАНЕРЛЕУ";
+                aiLoading.classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
