@@ -188,8 +188,71 @@
 
   <!-- TOAST NOTIFICATION CONTAINER -->
   <div id="toastContainer" class="fixed bottom-5 left-5 z-[240] flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- ADD NEW SCENARIO MODAL (+ Жаңа нүкте — Алматының 8 ауданымен) -->
+  <div id="addScenarioModal" class="hidden fixed inset-0 z-[120] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">📍 Жаңа учаске нүктесін қосу</h3>
+          <p class="text-[11px] text-slate-500">Ауданды таңдасаңыз, кадастр префиксі мен координаттар автоматты толтырылады</p>
+        </div>
+        <button type="button" onclick="closeAddScenario()" class="text-slate-400 hover:text-slate-700 p-1">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <!-- Quick District Pills -->
+        <div>
+          <label class="font-bold text-slate-700 block mb-1.5">Ауданды жылдам таңдау:</label>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="onNewScenarioDistrictChange('Алматы қ., Бостандық ауданы (20-313)')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold transition">Бостандық</button>
+            <button type="button" onclick="onNewScenarioDistrictChange('Алматы қ., Медеу ауданы (20-315)')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold transition">Медеу</button>
+            <button type="button" onclick="onNewScenarioDistrictChange('Алматы қ., Наурызбай ауданы (20-318)')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold transition">Наурызбай</button>
+            <button type="button" onclick="onNewScenarioDistrictChange('Алматы қ., Алатау ауданы (20-317)')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold transition">Алатау</button>
+            <button type="button" onclick="onNewScenarioDistrictChange('Алматы қ., Алмалы ауданы (20-311)')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold transition">Алмалы</button>
+            <button type="button" onclick="onNewScenarioDistrictChange('Алматы қ., Әуезов ауданы (20-312)')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold transition">Әуезов</button>
+            <button type="button" onclick="onNewScenarioDistrictChange('Алматы қ., Жетісу ауданы (20-314)')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold transition">Жетісу</button>
+            <button type="button" onclick="onNewScenarioDistrictChange('Алматы қ., Түрксіб ауданы (20-316)')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold transition">Түрксіб</button>
+          </div>
+        </div>
+
+        <div>
+          <label for="newScenDistrict" class="font-bold text-slate-700 block mb-1">Аудан (Алматы қ.)</label>
+          <select id="newScenDistrict" onchange="onNewScenarioDistrictChange(this.value)" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 font-semibold text-slate-800 outline-none focus:bg-white focus:border-indigo-600">
+            <option value="Алматы қ., Бостандық ауданы (20-313)">Алматы қ., Бостандық ауданы (20-313)</option>
+            <option value="Алматы қ., Медеу ауданы (20-315)">Алматы қ., Медеу ауданы (20-315)</option>
+            <option value="Алматы қ., Наурызбай ауданы (20-318)">Алматы қ., Наурызбай ауданы (20-318)</option>
+            <option value="Алматы қ., Алатау ауданы (20-317)">Алматы қ., Алатау ауданы (20-317)</option>
+            <option value="Алматы қ., Алмалы ауданы (20-311)">Алматы қ., Алмалы ауданы (20-311)</option>
+            <option value="Алматы қ., Әуезов ауданы (20-312)">Алматы қ., Әуезов ауданы (20-312)</option>
+            <option value="Алматы қ., Жетісу ауданы (20-314)">Алматы қ., Жетісу ауданы (20-314)</option>
+            <option value="Алматы қ., Түрксіб ауданы (20-316)">Алматы қ., Түрксіб ауданы (20-316)</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label class="font-bold text-slate-700 block mb-1">Бойлық (Lng)</label>
+            <label for="newScenCad" class="font-bold text-slate-700 block mb-1">Кадастрлық нөмір</label>
+            <input id="newScenCad" type="text" placeholder="20-313-120-455" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono font-bold outline-none focus:border-indigo-600" />
+          </div>
+          <div>
+            <label for="newScenArea" class="font-bold text-slate-700 block mb-1">Жер ауданы (га)</label>
+            <input id="newScenArea" type="number" step="0.01" value="0.10" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono font-bold outline-none focus:border-indigo-600" />
+          </div>
+        </div>
+
+        <div>
+          <label for="newScenAddr" class="font-bold text-slate-700 block mb-1">Мекенжайы / Атауы</label>
+          <input id="newScenAddr" type="text" placeholder="Алматы қ., Бостандық ауданы" class="w-full rounded-xl border border-slate-300 px-3 py-2 outline-none focus:border-indigo-600" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="newScenLat" class="font-bold text-slate-700 block mb-1">Ендік (Lat)</label>
+            <input id="newScenLat" type="number" step="0.000001" value="43.216500" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono outline-none focus:border-indigo-600" />
+          </div>
+          <div>
+            <label for="newScenLng" class="font-bold text-slate-700 block mb-1">Бойлық (Lng)</label>
             <input id="newScenLng" type="number" step="0.000001" value="76.914500" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono outline-none focus:border-indigo-600" />
           </div>
         </div>
@@ -243,7 +306,10 @@
     </div>
   </div>
 
-  <!-- HISTORY SIDEBAR -->
+  <!-- HISTORY SIDEBAR BACKDROP (CLICK OUTSIDE TO CLOSE) -->
+  <div id="historyBackdrop" onclick="toggleHistory(false)" class="hidden fixed inset-0 z-[85] bg-slate-950/50 backdrop-blur-[2px] transition-opacity"></div>
+
+  <!-- HISTORY SIDEBAR (SINGLE CLEAN INSTANCE) -->
   <div id="historySidebar" class="fixed inset-y-0 right-0 z-[90] w-80 sm:w-96 bg-white shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col border-l border-slate-200">
     <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
       <div>
@@ -253,35 +319,13 @@
         </h2>
         <p id="historyAccountStatus" class="text-[11px] text-slate-500 mt-0.5">Google аккаунтпен синхрондалған</p>
       </div>
-          <div>
-            <h3 class="text-sm font-extrabold text-slate-900">Google аккаунтпен кіру</h3>
-            <p class="text-[11px] text-slate-500">Тексеру тарихы мен параметрлерді сақтау</p>
-          </div>
-        </div>
-        <button type="button" onclick="closeGoogleAuthModal()" class="text-slate-400 hover:text-slate-700 p-1">✕</button>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="clearInspectionHistory()" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold transition" title="Тарихты тазарту">Тазарту</button>
+        <button type="button" onclick="toggleHistory(false)" class="text-slate-500 hover:text-slate-900 p-1.5 rounded-lg hover:bg-slate-200/80 transition font-extrabold" title="Жабу (Esc)">✕</button>
       </div>
-
-      <p class="text-xs text-slate-600 leading-relaxed">
-        Бұл ортада браузердің қалқымалы Google терезесі (Popup) шектелген немесе сыртқы домен қосылмаған. Аккаунт деректерін енгізіп, Google профилімен бірден кіре аласыз:
-      </p>
-
-      <div class="space-y-3 text-xs">
-        <div>
-          <label for="googleManualName" class="font-bold text-slate-700 block mb-1">Аты-жөніңіз (Google профиль)</label>
-          <input id="googleManualName" type="text" value="Мади Ахмет" placeholder="Мысалы: Мади Ахмет" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-bold text-slate-900 outline-none focus:border-indigo-600" />
-        </div>
-        <div>
-          <label for="googleManualEmail" class="font-bold text-slate-700 block mb-1">Google Email</label>
-          <input id="googleManualEmail" type="email" value="madi2008h@gmail.com" placeholder="example@gmail.com" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-mono text-slate-800 outline-none focus:border-indigo-600" />
-        </div>
-      </div>
-
-      <div class="flex justify-end gap-2 pt-2">
-        <button type="button" onclick="closeGoogleAuthModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-600 hover:bg-slate-50">Бас тарту</button>
-        <button type="button" onclick="confirmLocalGoogleSignIn()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold flex items-center gap-2 shadow-md">
-          <span>Google профилімен кіру</span>
-        </button>
-      </div>
+    </div>
+    <div id="historyList" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/50">
+      <div class="text-center text-xs text-slate-500 mt-4">Сақталған тексерулер жүктелуде...</div>
     </div>
   </div>
 
@@ -1670,7 +1714,42 @@
     let lastPinnedLatLng = null;
     let pinnedPointsCount = 0;
     let charts = { radar: null, time: null };
-    let inspectionHistory = JSON.parse(localStorage.getItem('geocheck_history_v2') || '[]');
+
+    // Load and merge any previous localStorage history keys so old inspections are never lost
+    function loadMergedLocalHistory() {
+      const keys = ['geocheck_history_v2', 'geocheck_history', 'geocheck_inspections', 'inspectionHistory'];
+      const map = new Map();
+      keys.forEach((k) => {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(k) || '[]');
+          if (Array.isArray(parsed)) {
+            parsed.forEach((item) => {
+              if (!item) return;
+              const cad = item.cad || item.cadastral_number || item.cadastralNumber || '';
+              if (!cad) return;
+              const normalized = {
+                id: item.id || ('hist_' + (item.createdAt || Date.now()) + '_' + cad),
+                cad,
+                addr: item.addr || item.official_address || item.address || item.district || '',
+                district: item.district || '',
+                area: Number(item.area || 0.1),
+                score: Number(item.score ?? item.safety_index ?? 85),
+                risk: item.risk || item.risk_level || '',
+                price: item.price || item.predicted_price || '—',
+                userEmail: item.userEmail || '',
+                createdAt: Number(item.createdAt || item.timestamp || 0),
+                time: item.time || item.date || ''
+              };
+              const dedupKey = `${normalized.cad}_${normalized.createdAt || normalized.time}`;
+              if (!map.has(dedupKey)) map.set(dedupKey, normalized);
+            });
+          }
+        } catch (e) {}
+      });
+      return Array.from(map.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 30);
+    }
+
+    let inspectionHistory = loadMergedLocalHistory();
     let chatMessages = [
       {
         role: 'ai',
@@ -2720,6 +2799,7 @@
 
     window.toggleHistory = (forceState) => {
       const sidebar = document.getElementById('historySidebar');
+      const backdrop = document.getElementById('historyBackdrop');
       if (!sidebar) return;
       const notifDrawer = document.getElementById('notificationDrawer');
       const willOpen = typeof forceState === 'boolean' ? forceState : sidebar.classList.contains('translate-x-full');
@@ -2727,2004 +2807,48 @@
         notifDrawer.classList.add('translate-x-full');
       }
       sidebar.classList.toggle('translate-x-full', !willOpen);
+      if (backdrop) backdrop.classList.toggle('hidden', !willOpen);
       if (willOpen) {
         renderInspectionHistory();
       }
     };
 
-    window.loadInspectionFromHistory = (idx) => {
-      const item = inspectionHistory[idx];
-      if (!item) return;
-      const presetKey = Object.keys(SCENARIOS).find(k => SCENARIOS[k].cadastral_number === item.cad);
-      if (presetKey) {
-        window.selectPreset(presetKey);
-      } else {
-        const cadInp = document.getElementById('cadastralInput');
-        const areaInp = document.getElementById('areaInput');
-        const distSel = document.getElementById('districtSelect');
-        if (cadInp) cadInp.value = item.cad || '';
-        if (areaInp && item.area) areaInp.value = item.area;
-        if (distSel && item.district && Array.from(distSel.options).some(o => o.value === item.district)) {
-          distSel.value = item.district;
-        }
-        window.validateCadastralLive(item.cad || '');
-        activeData = {
-          ...activeData,
-          cadastral_number: item.cad,
-          official_address: item.addr || activeData.official_address,
-          area: item.area || activeData.area,
-          safety_index: item.score || activeData.safety_index,
-          predicted_price: item.price || activeData.predicted_price
-        };
-        renderApp(activeData);
-      }
-      window.toggleHistory(false);
-      window.showToast(`Тарихтан жүктелді: ${item.cad}`, 'success');
-    };
-
-    window.deleteInspectionHistoryItem = (idx) => {
-      inspectionHistory.splice(idx, 1);
-      localStorage.setItem('geocheck_history_v2', JSON.stringify(inspectionHistory));
-      renderInspectionHistory();
-      window.showToast('Жазба тарихтан өшірілді.', 'info');
-    };
-
-    window.clearInspectionHistory = () => {
-      inspectionHistory = [];
-      localStorage.setItem('geocheck_history_v2', JSON.stringify(inspectionHistory));
-      renderInspectionHistory();
-      window.showToast('Тексеру тарихы тазартылды.', 'info');
-    };
-
-    window.applyCloudHistory = (cloudItems) => {
-      if (!Array.isArray(cloudItems) || cloudItems.length === 0) return;
-      const mergedMap = new Map();
-      [...cloudItems, ...inspectionHistory].forEach((row) => {
-        const key = `${row.cad || ''}_${row.createdAt || row.time || ''}`;
-        if (!mergedMap.has(key)) mergedMap.set(key, row);
-      });
-      const sorted = Array.from(mergedMap.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      inspectionHistory = sorted.slice(0, 20);
-      localStorage.setItem('geocheck_history_v2', JSON.stringify(inspectionHistory));
-      renderInspectionHistory();
-    };
-
-    // =========================================================================
-    // 6. 3D ISOMETRIC HERO BANNER ANIMATION
-    // =========================================================================
-    const PHOTO_DEMO_PARCELS = [
-      { cad: '20-313-089-402', coords: '43.21650°N, 76.91450°E', status: 'ML + RAG талдау • 96%' },
-      { cad: '20-315-023-179', coords: '43.21226°N, 76.96871°E', status: 'ML + RAG талдау • 89%' },
-      { cad: '20-318-024-118', coords: '43.20350°N, 76.81650°E', status: 'ML + RAG талдау • 72%' },
-      { cad: '20-313-036-468', coords: '43.20495°N, 76.87493°E', status: 'ML + RAG талдау • 94%' },
-      { cad: '20-312-041-205', coords: '43.22140°N, 76.88910°E', status: 'ML + RAG талдау • 91%' },
-      { cad: '20-315-064-118', coords: '43.20980°N, 76.95320°E', status: 'ML + RAG талдау • 88%' },
-      { cad: '20-313-036-468', coords: '43.20495°N, 76.87493°E', status: 'ML + RAG талдау • 94%' }
-    ];
-
-    let cineAutoTimer = null;
-    const cineCycleOrder = [6, 1, 2, 3, 0, 5];
-    let cineCyclePos = 0;
-
-    window.selectPhotoParcel = (idx, userTriggered = false) => {
-      const item = PHOTO_DEMO_PARCELS[idx] || PHOTO_DEMO_PARCELS[6];
-      const cadEl = document.getElementById('cineTypedCad');
-      const coordsEl = document.getElementById('cineTypedCoords');
-      const statusEl = document.getElementById('cineStatusPill');
-      if (cadEl) cadEl.textContent = item.cad;
-      if (coordsEl) coordsEl.textContent = item.coords;
-      if (statusEl) statusEl.innerHTML = `<span>⚡</span><span>${item.status}</span>`;
-
-      document.querySelectorAll('#cine3DParcelsSvg .cine-tile').forEach((el) => {
-        const tileIdx = Number(el.dataset.idx);
-        const isActive = tileIdx === idx;
-        el.style.opacity = isActive ? '1' : '0.84';
-        if (tileIdx !== 6) el.classList.toggle('cine-tile-active', isActive);
-      });
-
-      if (userTriggered) {
-        clearInterval(cineAutoTimer);
-        startCineAutoScanLoop();
-      }
-    };
-
-    function startCineAutoScanLoop() {
-      if (cineAutoTimer) clearInterval(cineAutoTimer);
-      cineAutoTimer = setInterval(() => {
-        cineCyclePos = (cineCyclePos + 1) % cineCycleOrder.length;
-        window.selectPhotoParcel(cineCycleOrder[cineCyclePos], false);
-      }, 3400);
-    }
-
-    function initCinematicAnimation() {
-      const canvas = document.getElementById('cineParticlesCanvas');
-      if (canvas) {
-        const ctx = canvas.getContext('2d');
-        const pts = Array.from({ length: 38 }, () => ({
-          x: Math.random(),
-          y: Math.random(),
-          vx: (Math.random() - 0.5) * 0.0004,
-          vy: (Math.random() - 0.5) * 0.0004,
-          r: 0.9 + Math.random() * 1.4,
-          phase: Math.random() * Math.PI * 2,
-          cyan: Math.random() > 0.35
-        }));
-        const resize = () => {
-          canvas.width = canvas.clientWidth || 760;
-          canvas.height = canvas.clientHeight || 248;
-        };
-        resize();
-        window.addEventListener('resize', resize, { passive: true });
-        function draw(nowMs) {
-          requestAnimationFrame(draw);
-          const w = canvas.width, h = canvas.height, t = (nowMs || 0) * 0.002;
-          ctx.clearRect(0, 0, w, h);
-          pts.forEach(p => {
-            p.x = (p.x + p.vx + 1) % 1;
-            p.y = (p.y + p.vy + 1) % 1;
-            const alpha = 0.35 + 0.35 * Math.sin(t + p.phase);
-            ctx.fillStyle = p.cyan ? `rgba(103, 232, 249, ${alpha.toFixed(2)})` : `rgba(167, 139, 250, ${alpha.toFixed(2)})`;
-            ctx.beginPath();
-            ctx.arc(p.x * w, p.y * h, p.r, 0, Math.PI * 2);
-            ctx.fill();
-          });
-        }
-        requestAnimationFrame(draw);
-      }
-
-      const viewport = document.getElementById('cineViewport');
-      const layer = document.getElementById('cineParallaxLayer');
-      if (viewport && layer) {
-        viewport.addEventListener('mousemove', (e) => {
-          const rect = viewport.getBoundingClientRect();
-          const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-          const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-          layer.style.transform = `translate3d(${nx * 6}px, ${ny * 4}px, 0)`;
-        });
-        viewport.addEventListener('mouseleave', () => {
-          layer.style.transform = 'translate3d(0px, 0px, 0)';
-        });
-      }
-
-      window.selectPhotoParcel(6, false);
-      startCineAutoScanLoop();
-    }
-
-    // =========================================================================
-    // 7. GEOCHECK AI 2.0 PRO MODULES
-    // =========================================================================
-
-    // --- A. SMART NOTIFICATION CENTER ---
-    let notifications = JSON.parse(localStorage.getItem('geocheck_notifications_v2') || '[]');
-    let notifFilter = 'all';
-
-    function persistNotifications() {
-      localStorage.setItem('geocheck_notifications_v2', JSON.stringify(notifications.slice(0, 40)));
-    }
-
-    function addNotification({ title, body, level = 'info' }) {
-      notifications.unshift({
-        id: 'n_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        title,
-        body,
-        level,
-        read: false,
-        time: new Date().toLocaleString('kk-KZ', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
-      });
-      persistNotifications();
-      renderNotifications();
-    }
-
-    function renderNotifications() {
-      const unreadCount = notifications.filter(n => !n.read).length;
-      const badge = document.getElementById('notifBadgeCount');
-      const sub = document.getElementById('notifSubtitle');
-      if (badge) {
-        badge.textContent = unreadCount > 9 ? '9+' : String(unreadCount);
-        badge.classList.toggle('hidden', unreadCount === 0);
-      }
-      if (sub) sub.textContent = `Оқылмаған хабарламалар: ${unreadCount}`;
-
-      const list = document.getElementById('notificationList');
-      if (!list) return;
-      const visible = notifFilter === 'unread' ? notifications.filter(n => !n.read) : notifications;
-
-      if (visible.length === 0) {
-        list.innerHTML = `<div class="p-6 text-center text-xs text-slate-400 rounded-2xl bg-white/5 border border-white/10">Хабарламалар жоқ.</div>`;
-        return;
-      }
-
-      const levelStyles = {
-        success: 'border-emerald-400/35 bg-emerald-500/10 text-emerald-300',
-        warning: 'border-amber-400/40 bg-amber-500/10 text-amber-300',
-        error: 'border-rose-400/45 bg-rose-500/15 text-rose-300',
-        info: 'border-cyan-400/30 bg-cyan-500/10 text-cyan-300'
-      };
-
-      list.innerHTML = visible.map(n => `
-        <div onclick="markNotificationRead('${n.id}')" class="p-3.5 rounded-2xl border cursor-pointer transition ${n.read ? 'bg-white/[0.03] border-white/10 opacity-70' : 'bg-slate-900 border-cyan-400/35 shadow-md'} hover:border-cyan-400/60">
-          <div class="flex items-start justify-between gap-2">
-            <div class="flex items-center gap-2">
-              ${!n.read ? '<span class="w-2 h-2 rounded-full bg-cyan-400 shrink-0"></span>' : ''}
-              <h4 class="text-xs font-extrabold text-white leading-snug">${escapeHtml(n.title)}</h4>
-            </div>
-            <span class="text-[9px] font-mono text-slate-400 shrink-0">${n.time}</span>
-          </div>
-          <p class="text-[11px] text-slate-300 mt-1.5 leading-relaxed">${escapeHtml(n.body)}</p>
-          <div class="mt-2 flex items-center justify-between">
-            <span class="text-[9px] px-2 py-0.5 rounded-full border font-bold ${levelStyles[n.level] || levelStyles.info}">${n.level === 'warning' ? 'Ескерту' : n.level === 'error' ? 'Қақтығыс' : n.level === 'success' ? 'Сәтті' : 'Ақпарат'}</span>
-            <span class="text-[9px] text-slate-400">${n.read ? 'Оқылды' : 'Оқу үшін басыңыз'}</span>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    window.toggleNotificationCenter = (forceState) => {
-      const drawer = document.getElementById('notificationDrawer');
-      if (!drawer) return;
-      if (typeof forceState === 'boolean') drawer.classList.toggle('translate-x-full', !forceState);
-      else drawer.classList.toggle('translate-x-full');
-      renderNotifications();
-    };
-
-    window.setNotificationFilter = (mode) => {
-      notifFilter = mode;
-      const allBtn = document.getElementById('notifFilterAll');
-      const unBtn = document.getElementById('notifFilterUnread');
-      if (allBtn) allBtn.className = `px-2.5 py-1 rounded-lg text-[10px] font-bold transition ${mode === 'all' ? 'bg-indigo-600 text-white' : 'bg-white/5 text-slate-300'}`;
-      if (unBtn) unBtn.className = `px-2.5 py-1 rounded-lg text-[10px] font-bold transition ${mode === 'unread' ? 'bg-indigo-600 text-white' : 'bg-white/5 text-slate-300'}`;
-      renderNotifications();
-    };
-
-    window.markNotificationRead = (id) => {
-      const target = notifications.find(n => n.id === id);
-      if (target && !target.read) {
-        target.read = true;
-        persistNotifications();
-        renderNotifications();
-      }
-    };
-
-    window.markAllNotificationsRead = () => {
-      notifications.forEach(n => { n.read = true; });
-      persistNotifications();
-      renderNotifications();
-    };
-
-    window.clearAllNotifications = () => {
-      notifications = [];
-      persistNotifications();
-      renderNotifications();
-      window.showToast('Барлық хабарламалар тазартылды.', 'info');
-    };
-
-    // --- B. DIGITAL TWIN 3D ENGINE ---
-    const twin3D = {
-      initialized: false,
-      scene: null,
-      camera: null,
-      renderer: null,
-      parcelGroup: null,
-      terrainMesh: null,
-      gridHelper: null,
-      contourGroup: null,
-      redlineGroup: null,
-      vertexMeshes: [],
-      vertexMeta: [],
-      selectedVertexIdx: 0,
-      viewMode: '3d',
-      layers: { terrain: true, grid: true, vertices: true, contours: true, redline: true },
-      ctrl: { theta: 0.72, phi: 0.92, radius: 14, targetTheta: 0.72, targetPhi: 0.92, targetRadius: 14 },
-      isDragging: false,
-      dragDist: 0,
-      lastX: 0,
-      lastY: 0
-    };
-
-    function getActiveParcelLocalPolygonMeters(d) {
-      const lat0 = d.coords[0];
-      const lng0 = d.coords[1];
-      const mPerLat = 111320;
-      const mPerLng = 111320 * Math.cos((lat0 * Math.PI) / 180);
-      const poly = (d.polygon && d.polygon.length >= 3)
-        ? d.polygon
-        : [
-            [lat0 + 0.00018, lng0 - 0.00025],
-            [lat0 + 0.00018, lng0 + 0.00025],
-            [lat0 - 0.00018, lng0 + 0.00025],
-            [lat0 - 0.00018, lng0 - 0.00025]
-          ];
-      return poly.map(([lat, lng], idx) => ({
-        x: (lng - lng0) * mPerLng,
-        z: -(lat - lat0) * mPerLat,
-        lat,
-        lng,
-        elev: +(838 + (lat - 43.2) * 140 + Math.sin(idx * 1.4) * 1.1).toFixed(1)
-      }));
-    }
-
-    function initDigitalTwin3D() {
-      const host = document.getElementById('digitalTwinCanvasHost');
-      if (!host || typeof THREE === 'undefined') return;
-      if (twin3D.initialized) {
-        const w = Math.max(1, host.clientWidth), h = Math.max(1, host.clientHeight);
-        twin3D.camera.aspect = w / h;
-        twin3D.camera.updateProjectionMatrix();
-        twin3D.renderer.setSize(w, h);
-        return;
-      }
-
-      const w = Math.max(1, host.clientWidth || 640);
-      const h = Math.max(1, host.clientHeight || 360);
-      const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x040b1d);
-      scene.fog = new THREE.FogExp2(0x040b1d, 0.025);
-
-      const camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 150);
-      const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setSize(w, h);
-      host.innerHTML = '';
-      host.appendChild(renderer.domElement);
-
-      scene.add(new THREE.AmbientLight(0x93c5fd, 0.75));
-      const dLight = new THREE.DirectionalLight(0xe0f2fe, 1.1);
-      dLight.position.set(12, 20, 14);
-      scene.add(dLight);
-      const pLight1 = new THREE.PointLight(0x38bdf8, 1.3, 40);
-      pLight1.position.set(-9, 8, 9);
-      scene.add(pLight1);
-      const pLight2 = new THREE.PointLight(0x8b5cf6, 1.0, 35);
-      pLight2.position.set(10, 7, -10);
-      scene.add(pLight2);
-
-      const tGeo = new THREE.PlaneGeometry(26, 26, 36, 36);
-      tGeo.rotateX(-Math.PI / 2);
-      const tPos = tGeo.attributes.position;
-      for (let i = 0; i < tPos.count; i++) {
-        const x = tPos.getX(i), z = tPos.getZ(i);
-        const dist = Math.hypot(x, z);
-        const y = Math.sin(x * 0.35) * Math.cos(z * 0.35) * 0.55 * Math.min(1, dist / 6) - 0.15;
-        tPos.setY(i, y);
-      }
-      tGeo.computeVertexNormals();
-      const terrainGroup = new THREE.Group();
-      terrainGroup.add(new THREE.Mesh(tGeo, new THREE.MeshStandardMaterial({ color: 0x071534, roughness: 0.85, metalness: 0.25 })));
-      terrainGroup.add(new THREE.Mesh(tGeo, new THREE.MeshBasicMaterial({ color: 0x1e40af, wireframe: true, transparent: true, opacity: 0.22 })));
-      scene.add(terrainGroup);
-
-      const gridHelper = new THREE.GridHelper(24, 24, 0x38bdf8, 0x172554);
-      gridHelper.position.y = 0.01;
-      gridHelper.material.transparent = true;
-      gridHelper.material.opacity = 0.35;
-      scene.add(gridHelper);
-
-      const contourGroup = new THREE.Group();
-      for (let r = 2.5; r <= 10.5; r += 2.0) {
-        const ringGeo = new THREE.RingGeometry(r, r + 0.04, 48);
-        ringGeo.rotateX(-Math.PI / 2);
-        const ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0x6366f1, side: THREE.DoubleSide, transparent: true, opacity: 0.28 }));
-        ring.position.y = 0.02 + (r - 2.5) * 0.03;
-        contourGroup.add(ring);
-      }
-      scene.add(contourGroup);
-
-      const parcelGroup = new THREE.Group();
-      const redlineGroup = new THREE.Group();
-      scene.add(parcelGroup);
-      scene.add(redlineGroup);
-
-      Object.assign(twin3D, { initialized: true, scene, camera, renderer, parcelGroup, terrainMesh: terrainGroup, gridHelper, contourGroup, redlineGroup });
-
-      const raycaster = new THREE.Raycaster();
-      const mouse = new THREE.Vector2();
-
-      renderer.domElement.addEventListener('mousedown', (e) => {
-        twin3D.isDragging = true;
-        twin3D.dragDist = 0;
-        twin3D.lastX = e.clientX;
-        twin3D.lastY = e.clientY;
-      });
-      window.addEventListener('mousemove', (e) => {
-        if (!twin3D.isDragging || activeWorkspaceTab !== 'digitalTwin') return;
-        const dx = e.clientX - twin3D.lastX;
-        const dy = e.clientY - twin3D.lastY;
-        twin3D.dragDist += Math.hypot(dx, dy);
-        twin3D.lastX = e.clientX;
-        twin3D.lastY = e.clientY;
-        twin3D.ctrl.targetTheta -= dx * 0.008;
-        if (twin3D.viewMode === '3d') {
-          twin3D.ctrl.targetPhi = Math.max(0.28, Math.min(1.38, twin3D.ctrl.targetPhi - dy * 0.007));
-        }
-      });
-      window.addEventListener('mouseup', (e) => {
-        if (!twin3D.isDragging) return;
-        twin3D.isDragging = false;
-        if (twin3D.dragDist < 6 && activeWorkspaceTab === 'digitalTwin') {
-          const rect = renderer.domElement.getBoundingClientRect();
-          mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-          mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-          raycaster.setFromCamera(mouse, camera);
-          const hits = raycaster.intersectObjects(twin3D.vertexMeshes, false);
-          if (hits.length > 0) window.selectTwinVertex(hits[0].object.userData.vertexIdx);
-        }
-      });
-      renderer.domElement.addEventListener('wheel', (e) => {
-        e.preventDefault();
-        twin3D.ctrl.targetRadius = Math.max(6.5, Math.min(24, twin3D.ctrl.targetRadius + e.deltaY * 0.01));
-      }, { passive: false });
-
-      window.addEventListener('resize', () => {
-        if (!twin3D.initialized || activeWorkspaceTab !== 'digitalTwin') return;
-        const nw = Math.max(1, host.clientWidth), nh = Math.max(1, host.clientHeight);
-        twin3D.camera.aspect = nw / nh;
-        twin3D.camera.updateProjectionMatrix();
-        twin3D.renderer.setSize(nw, nh);
-      }, { passive: true });
-
-      function animateTwin() {
-        requestAnimationFrame(animateTwin);
-        if (activeWorkspaceTab !== 'digitalTwin') return;
-        const c = twin3D.ctrl;
-        if (!twin3D.isDragging && twin3D.viewMode === '3d') c.targetTheta += 0.0018;
-        c.theta += (c.targetTheta - c.theta) * 0.1;
-        c.phi += (c.targetPhi - c.phi) * 0.1;
-        c.radius += (c.targetRadius - c.radius) * 0.1;
-        camera.position.set(
-          c.radius * Math.sin(c.phi) * Math.sin(c.theta),
-          c.radius * Math.cos(c.phi),
-          c.radius * Math.sin(c.phi) * Math.cos(c.theta)
-        );
-        camera.lookAt(0, 0.4, 0);
-        renderer.render(scene, camera);
-      }
-      requestAnimationFrame(animateTwin);
-    }
-
-    function syncDigitalTwinToActiveParcel() {
-      if (!twin3D.initialized) return;
-      const d = activeData;
-      const pts = getActiveParcelLocalPolygonMeters(d);
-      const maxExtent = Math.max(10, ...pts.map(p => Math.max(Math.abs(p.x), Math.abs(p.z))));
-      const scale = 4.4 / maxExtent;
-
-      while (twin3D.parcelGroup.children.length) twin3D.parcelGroup.remove(twin3D.parcelGroup.children[0]);
-      while (twin3D.redlineGroup.children.length) twin3D.redlineGroup.remove(twin3D.redlineGroup.children[0]);
-      twin3D.vertexMeshes = [];
-      twin3D.vertexMeta = pts;
-
-      const shape = new THREE.Shape();
-      pts.forEach((p, idx) => {
-        const sx = p.x * scale, sz = p.z * scale;
-        if (idx === 0) shape.moveTo(sx, -sz);
-        else shape.lineTo(sx, -sz);
-      });
-      shape.closePath();
-
-      const extrudeGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.72, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 2 });
-      extrudeGeo.rotateX(-Math.PI / 2);
-      const slabMat = new THREE.MeshStandardMaterial({
-        color: d.has_red_line ? 0x6366f1 : 0x0284c7,
-        emissive: d.has_red_line ? 0x4f46e5 : 0x0369a1,
-        emissiveIntensity: 0.32,
-        roughness: 0.3,
-        metalness: 0.45,
-        transparent: true,
-        opacity: 0.86
-      });
-      twin3D.parcelGroup.add(new THREE.Mesh(extrudeGeo, slabMat));
-
-      const borderPts = pts.map(p => new THREE.Vector3(p.x * scale, 0.77, p.z * scale));
-      twin3D.parcelGroup.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(borderPts), new THREE.LineBasicMaterial({ color: 0x7dd3fc })));
-
-      const vGeo = new THREE.SphereGeometry(0.18, 16, 16);
-      pts.forEach((p, idx) => {
-        const sx = p.x * scale, sz = p.z * scale;
-        const mat = new THREE.MeshStandardMaterial({ color: idx === 0 ? 0x38bdf8 : 0xa78bfa, emissive: idx === 0 ? 0x38bdf8 : 0x6366f1, emissiveIntensity: 0.65 });
-        const sphere = new THREE.Mesh(vGeo, mat);
-        sphere.position.set(sx, 0.82, sz);
-        sphere.userData.vertexIdx = idx;
-        sphere.visible = twin3D.layers.vertices;
-        twin3D.parcelGroup.add(sphere);
-        twin3D.vertexMeshes.push(sphere);
-      });
-
-      if (d.has_red_line) {
-        const rlGeo = new THREE.BufferGeometry().setFromPoints([
-          new THREE.Vector3(-5.2, 0.85, -1.8),
-          new THREE.Vector3(5.2, 0.85, 2.6)
-        ]);
-        twin3D.redlineGroup.add(new THREE.Line(rlGeo, new THREE.LineBasicMaterial({ color: 0xf43f5e })));
-        const wall = new THREE.Mesh(new THREE.PlaneGeometry(10.8, 1.3), new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.16, side: THREE.DoubleSide }));
-        wall.position.set(0, 0.65, 0.4);
-        wall.rotation.y = -0.39;
-        twin3D.redlineGroup.add(wall);
-      }
-      twin3D.redlineGroup.visible = twin3D.layers.redline;
-
-      const avgElev = (pts.reduce((s, p) => s + p.elev, 0) / pts.length).toFixed(1);
-      const minElev = Math.min(...pts.map(p => p.elev)).toFixed(1);
-      const maxElev = Math.max(...pts.map(p => p.elev)).toFixed(1);
-      document.getElementById('twinParcelHeader').textContent = `${d.cadastral_number} • ${d.official_address || d.district}`;
-      document.getElementById('twinSourceTag').textContent = d.is_demo ? 'DEMO 3D Модель' : 'WGS84 Расталған Модель';
-      document.getElementById('twinAreaPill').textContent = `${d.area} га (${Math.round(d.area * 10000)} м²)`;
-      document.getElementById('twinInfoCad').textContent = d.cadastral_number;
-      document.getElementById('twinInfoCoords').textContent = `${d.coords[0].toFixed(6)}°N, ${d.coords[1].toFixed(6)}°E`;
-      document.getElementById('twinInfoElevation').textContent = `${minElev}–${maxElev} м`;
-      document.getElementById('twinElevBadge').textContent = `Биіктік: ~${avgElev} м`;
-
-      const vBtns = document.getElementById('twinVertexButtons');
-      if (vBtns) {
-        vBtns.innerHTML = pts.map((_, idx) => `
-          <button id="twinVBtn-${idx}" type="button" onclick="selectTwinVertex(${idx})" class="px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold transition ${idx === 0 ? 'bg-cyan-500 text-slate-950' : 'bg-white/10 text-slate-200 hover:bg-white/20'}">P${idx + 1}</button>
-        `).join('');
-      }
-      window.selectTwinVertex(0);
-    }
-
-    window.selectTwinVertex = (idx) => {
-      twin3D.selectedVertexIdx = idx;
-      const p = twin3D.vertexMeta[idx];
-      if (!p) return;
-      document.getElementById('twinVertexTitle').textContent = `Шекара нүктесі P${idx + 1}`;
-      document.getElementById('twinVertexElev').textContent = `H = ${p.elev} м`;
-      document.getElementById('twinVertexCoord').textContent = `${p.lat.toFixed(6)}°N, ${p.lng.toFixed(6)}°E`;
-
-      twin3D.vertexMeshes.forEach((m, i) => {
-        m.material.color.setHex(i === idx ? 0x38bdf8 : 0xa78bfa);
-        m.scale.setScalar(i === idx ? 1.45 : 1.0);
-        const btn = document.getElementById(`twinVBtn-${i}`);
-        if (btn) btn.className = `px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold transition ${i === idx ? 'bg-cyan-500 text-slate-950' : 'bg-white/10 text-slate-200 hover:bg-white/20'}`;
-      });
-    };
-
-    window.setTwinViewMode = (mode) => {
-      twin3D.viewMode = mode;
-      const b3 = document.getElementById('twinMode3DBtn');
-      const b2 = document.getElementById('twinMode2DBtn');
-      if (b3) b3.className = mode === '3d' ? 'px-3 py-1 rounded-lg bg-cyan-500 text-slate-950 text-[11px] font-extrabold transition' : 'px-3 py-1 rounded-lg text-slate-300 hover:text-white text-[11px] font-bold transition';
-      if (b2) b2.className = mode === '2d' ? 'px-3 py-1 rounded-lg bg-cyan-500 text-slate-950 text-[11px] font-extrabold transition' : 'px-3 py-1 rounded-lg text-slate-300 hover:text-white text-[11px] font-bold transition';
-      twin3D.ctrl.targetPhi = mode === '2d' ? 0.08 : 0.92;
-      twin3D.ctrl.targetRadius = mode === '2d' ? 15.5 : 14;
-    };
-
-    window.toggleTwinLayer = (layer) => {
-      twin3D.layers[layer] = !twin3D.layers[layer];
-      const on = twin3D.layers[layer];
-      const btn = document.getElementById(`twinLayer-${layer}`);
-      if (btn) btn.className = on
-        ? 'px-2.5 py-1 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-bold transition'
-        : 'px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-slate-400 font-bold transition';
-      if (layer === 'terrain' && twin3D.terrainMesh) twin3D.terrainMesh.visible = on;
-      if (layer === 'grid' && twin3D.gridHelper) twin3D.gridHelper.visible = on;
-      if (layer === 'contours' && twin3D.contourGroup) twin3D.contourGroup.visible = on;
-      if (layer === 'redline' && twin3D.redlineGroup) twin3D.redlineGroup.visible = on;
-      if (layer === 'vertices') twin3D.vertexMeshes.forEach(m => { m.visible = on; });
-    };
-
-    window.zoomTwinCamera = (delta) => {
-      twin3D.ctrl.targetRadius = Math.max(6.5, Math.min(24, twin3D.ctrl.targetRadius + delta));
-    };
-
-    window.resetTwinCamera = () => {
-      window.setTwinViewMode('3d');
-      twin3D.ctrl.targetTheta = 0.72;
-    };
-
-    function captureDigitalTwinSnapshot() {
-      if (twin3D.initialized && twin3D.renderer && twin3D.scene && twin3D.camera) {
-        try {
-          twin3D.renderer.render(twin3D.scene, twin3D.camera);
-          return twin3D.renderer.domElement.toDataURL('image/png');
-        } catch (e) {}
-      }
-      return null;
-    }
-
-    // --- C. CONSTRUCTION SIMULATOR 3D ENGINE ---
-    const BUILDING_TYPES = {
-      house1: { label: '1 қабатты үй', floors: 1, floorH: 3.6, defaultW: 12, defaultD: 10, color: 0x38bdf8, roof: 'pitched' },
-      house2: { label: '2 қабатты үй', floors: 2, floorH: 3.3, defaultW: 14, defaultD: 11, color: 0x60a5fa, roof: 'pitched' },
-      building3: { label: '3 қабатты ғимарат', floors: 3, floorH: 3.2, defaultW: 20, defaultD: 14, color: 0x6366f1, roof: 'flat' },
-      office: { label: 'Кеңсе ғимараты', floors: 5, floorH: 3.5, defaultW: 24, defaultD: 16, color: 0x0ea5e9, roof: 'glass' },
-      commercial: { label: 'Коммерциялық нысан', floors: 2, floorH: 4.0, defaultW: 22, defaultD: 15, color: 0x8b5cf6, roof: 'flat' }
-    };
-
-    const sim3D = {
-      initialized: false,
-      scene: null,
-      camera: null,
-      renderer: null,
-      parcelGroup: null,
-      buildingGroup: null,
-      parcelPolyMeters: [],
-      scale: 0.14,
-      type: 'house1',
-      w: 12,
-      d: 10,
-      rot: 0,
-      posX: 0,
-      posZ: 0,
-      isOverflow: false,
-      ctrl: { theta: 0.68, phi: 0.96, radius: 15.5, targetTheta: 0.68, targetPhi: 0.96, targetRadius: 15.5 },
-      isDragging: false,
-      lastX: 0,
-      lastY: 0,
-      scenarios: JSON.parse(localStorage.getItem('geocheck_sim_scenarios_v2') || '[]')
-    };
-
-    function pointInPolygon2D(px, pz, poly) {
-      let inside = false;
-      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-        const xi = poly[i].x, zi = poly[i].z;
-        const xj = poly[j].x, zj = poly[j].z;
-        const intersect = ((zi > pz) !== (zj > pz)) && (px < ((xj - xi) * (pz - zi)) / ((zj - zi) || 1e-9) + xi);
-        if (intersect) inside = !inside;
-      }
-      return inside;
-    }
-
-    function initConstructionSimulator() {
-      const host = document.getElementById('sim3DCanvasHost');
-      if (!host || typeof THREE === 'undefined') return;
-      if (sim3D.initialized) {
-        const w = Math.max(1, host.clientWidth), h = Math.max(1, host.clientHeight);
-        sim3D.camera.aspect = w / h;
-        sim3D.camera.updateProjectionMatrix();
-        sim3D.renderer.setSize(w, h);
-        return;
-      }
-
-      const w = Math.max(1, host.clientWidth || 640);
-      const h = Math.max(1, host.clientHeight || 350);
-      const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x040b1d);
-      const camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 150);
-      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setSize(w, h);
-      host.innerHTML = '';
-      host.appendChild(renderer.domElement);
-
-      scene.add(new THREE.AmbientLight(0xcbd5e1, 0.8));
-      const sun = new THREE.DirectionalLight(0xffffff, 1.15);
-      sun.position.set(14, 24, 14);
-      scene.add(sun);
-      const rim = new THREE.PointLight(0x38bdf8, 1.1, 40);
-      rim.position.set(-10, 8, -10);
-      scene.add(rim);
-
-      const grid = new THREE.GridHelper(28, 28, 0x38bdf8, 0x172554);
-      grid.material.transparent = true;
-      grid.material.opacity = 0.32;
-      scene.add(grid);
-
-      const parcelGroup = new THREE.Group();
-      const buildingGroup = new THREE.Group();
-      scene.add(parcelGroup);
-      scene.add(buildingGroup);
-
-      Object.assign(sim3D, { initialized: true, scene, camera, renderer, parcelGroup, buildingGroup });
-
-      renderer.domElement.addEventListener('mousedown', (e) => { sim3D.isDragging = true; sim3D.lastX = e.clientX; sim3D.lastY = e.clientY; });
-      window.addEventListener('mousemove', (e) => {
-        if (!sim3D.isDragging || activeWorkspaceTab !== 'simulator') return;
-        const dx = e.clientX - sim3D.lastX, dy = e.clientY - sim3D.lastY;
-        sim3D.lastX = e.clientX; sim3D.lastY = e.clientY;
-        sim3D.ctrl.targetTheta -= dx * 0.008;
-        sim3D.ctrl.targetPhi = Math.max(0.32, Math.min(1.35, sim3D.ctrl.targetPhi - dy * 0.007));
-      });
-      window.addEventListener('mouseup', () => { sim3D.isDragging = false; });
-      renderer.domElement.addEventListener('wheel', (e) => {
-        e.preventDefault();
-        sim3D.ctrl.targetRadius = Math.max(7, Math.min(25, sim3D.ctrl.targetRadius + e.deltaY * 0.01));
-      }, { passive: false });
-
-      function animateSim() {
-        requestAnimationFrame(animateSim);
-        if (activeWorkspaceTab !== 'simulator') return;
-        const c = sim3D.ctrl;
-        c.theta += (c.targetTheta - c.theta) * 0.1;
-        c.phi += (c.targetPhi - c.phi) * 0.1;
-        c.radius += (c.targetRadius - c.radius) * 0.1;
-        camera.position.set(
-          c.radius * Math.sin(c.phi) * Math.sin(c.theta),
-          c.radius * Math.cos(c.phi),
-          c.radius * Math.sin(c.phi) * Math.cos(c.theta)
-        );
-        camera.lookAt(0, 0.8, 0);
-        renderer.render(scene, camera);
-      }
-      requestAnimationFrame(animateSim);
-      renderSimScenarios();
-    }
-
-    function syncSimulatorToActiveParcel() {
-      if (!sim3D.initialized) return;
-      const pts = getActiveParcelLocalPolygonMeters(activeData);
-      sim3D.parcelPolyMeters = pts;
-
-      const xs = pts.map(p => p.x), zs = pts.map(p => p.z);
-      const pW = Math.max(15, Math.max(...xs) - Math.min(...xs));
-      const pD = Math.max(15, Math.max(...zs) - Math.min(...zs));
-      const maxExtent = Math.max(12, ...pts.map(p => Math.max(Math.abs(p.x), Math.abs(p.z))));
-      sim3D.scale = 5.2 / maxExtent;
-
-      const maxDim = Math.max(16, Math.min(85, Math.round(Math.max(pW, pD) * 0.95)));
-      const maxShift = Math.max(12, Math.round(maxExtent * 1.1));
-      document.getElementById('simWidthSlider').max = maxDim;
-      document.getElementById('simDepthSlider').max = maxDim;
-      document.getElementById('simPosXSlider').min = -maxShift;
-      document.getElementById('simPosXSlider').max = maxShift;
-      document.getElementById('simPosZSlider').min = -maxShift;
-      document.getElementById('simPosZSlider').max = maxShift;
-
-      while (sim3D.parcelGroup.children.length) sim3D.parcelGroup.remove(sim3D.parcelGroup.children[0]);
-      const shape = new THREE.Shape();
-      pts.forEach((p, i) => {
-        const sx = p.x * sim3D.scale, sz = p.z * sim3D.scale;
-        if (i === 0) shape.moveTo(sx, -sz);
-        else shape.lineTo(sx, -sz);
-      });
-      shape.closePath();
-
-      const slabGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.28, bevelEnabled: false });
-      slabGeo.rotateX(-Math.PI / 2);
-      sim3D.parcelGroup.add(new THREE.Mesh(slabGeo, new THREE.MeshStandardMaterial({ color: 0x0b224b, roughness: 0.75, metalness: 0.2 })));
-
-      const borderPts = pts.map(p => new THREE.Vector3(p.x * sim3D.scale, 0.31, p.z * sim3D.scale));
-      sim3D.parcelGroup.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(borderPts), new THREE.LineBasicMaterial({ color: 0x38bdf8 })));
-
-      rebuildSimBuilding3D();
-    }
-
-    function rebuildSimBuilding3D() {
-      if (!sim3D.initialized) return;
-      const spec = BUILDING_TYPES[sim3D.type] || BUILDING_TYPES.house1;
-      const wM = sim3D.w, dM = sim3D.d;
-      const totalH = +(spec.floors * spec.floorH).toFixed(1);
-      const rad = (sim3D.rot * Math.PI) / 180;
-
-      const hw = wM / 2, hd = dM / 2;
-      const corners = [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].map(([cx, cz]) => ({
-        x: sim3D.posX + cx * Math.cos(rad) - cz * Math.sin(rad),
-        z: sim3D.posZ + cx * Math.sin(rad) + cz * Math.cos(rad)
-      }));
-
-      const prevOverflow = sim3D.isOverflow;
-      sim3D.isOverflow = corners.some(c => !pointInPolygon2D(c.x, c.z, sim3D.parcelPolyMeters));
-      if (sim3D.isOverflow && !prevOverflow) {
-        addNotification({
-          title: 'Құрылыс шекарасынан асу анықталды',
-          body: `${activeData.cadastral_number} учаскесіндегі ${spec.label} (${wM}м × ${dM}м) жер шекарасынан шығып кетті.`,
-          level: 'warning'
-        });
-      }
-
-      while (sim3D.buildingGroup.children.length) sim3D.buildingGroup.remove(sim3D.buildingGroup.children[0]);
-
-      const s = sim3D.scale;
-      const bw = wM * s, bd = dM * s, bh = Math.max(0.55, totalH * s * 1.15);
-      const bodyColor = sim3D.isOverflow ? 0xe11d48 : spec.color;
-
-      const bodyGeo = new THREE.BoxGeometry(bw, bh, bd);
-      const bodyMesh = new THREE.Mesh(bodyGeo, new THREE.MeshStandardMaterial({
-        color: bodyColor,
-        emissive: sim3D.isOverflow ? 0x9f1239 : bodyColor,
-        emissiveIntensity: sim3D.isOverflow ? 0.45 : 0.22,
-        roughness: spec.roof === 'glass' ? 0.15 : 0.4,
-        metalness: spec.roof === 'glass' ? 0.75 : 0.3,
-        transparent: true,
-        opacity: 0.92
-      }));
-      bodyMesh.position.y = 0.28 + bh / 2;
-      sim3D.buildingGroup.add(bodyMesh);
-
-      const edges = new THREE.LineSegments(
-        new THREE.EdgesGeometry(bodyGeo),
-        new THREE.LineBasicMaterial({ color: sim3D.isOverflow ? 0xfda4af : 0xe0f2fe })
-      );
-      edges.position.copy(bodyMesh.position);
-      sim3D.buildingGroup.add(edges);
-
-      for (let f = 1; f < spec.floors; f++) {
-        const fy = 0.28 + (bh / spec.floors) * f;
-        const band = new THREE.Mesh(new THREE.BoxGeometry(bw * 1.015, 0.04, bd * 1.015), new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.45 }));
-        band.position.y = fy;
-        sim3D.buildingGroup.add(band);
-      }
-
-      if (spec.roof === 'pitched') {
-        const roofGeo = new THREE.ConeGeometry(Math.hypot(bw, bd) * 0.54, Math.min(1.1, bh * 0.45), 4);
-        roofGeo.rotateY(Math.PI / 4);
-        const roof = new THREE.Mesh(roofGeo, new THREE.MeshStandardMaterial({ color: sim3D.isOverflow ? 0xbe123c : 0x312e81, roughness: 0.5 }));
-        roof.position.y = 0.28 + bh + Math.min(1.1, bh * 0.45) / 2;
-        sim3D.buildingGroup.add(roof);
-      }
-
-      sim3D.buildingGroup.position.set(sim3D.posX * s, 0, sim3D.posZ * s);
-      sim3D.buildingGroup.rotation.y = -rad;
-
-      const totalAreaM2 = Math.round((activeData.area || 0.08) * 10000);
-      const footprintM2 = Math.round(wM * dM);
-      const freeM2 = Math.max(0, totalAreaM2 - footprintM2);
-      const ratioPct = Math.min(100, (footprintM2 / Math.max(1, totalAreaM2)) * 100).toFixed(1);
-      const grossM2 = footprintM2 * spec.floors;
-
-      document.getElementById('simValW').textContent = `${wM} м`;
-      document.getElementById('simValD').textContent = `${dM} м`;
-      document.getElementById('simValRot').textContent = `${sim3D.rot}°`;
-      document.getElementById('simValX').textContent = `${sim3D.posX} м`;
-      document.getElementById('simValZ').textContent = `${sim3D.posZ} м`;
-      document.getElementById('simDimsBadge').textContent = `${wM}м × ${dM}м (${spec.floors} қабат)`;
-      document.getElementById('simMetricTotal').textContent = `${totalAreaM2.toLocaleString('kk-KZ')} м²`;
-      document.getElementById('simMetricFootprint').textContent = `${footprintM2.toLocaleString('kk-KZ')} м²`;
-      document.getElementById('simMetricFree').textContent = `${freeM2.toLocaleString('kk-KZ')} м²`;
-      document.getElementById('simMetricRatio').textContent = `${ratioPct}%`;
-      document.getElementById('simGrossArea').textContent = `${grossM2.toLocaleString('kk-KZ')} м²`;
-      document.getElementById('simHeightLabel').textContent = `${totalH} м (${spec.floors} қабат)`;
-
-      document.getElementById('simBoundaryAlertOverlay').classList.toggle('hidden', !sim3D.isOverflow);
-      const compBadge = document.getElementById('simComplianceBadge');
-      const normNote = document.getElementById('simNormativeNote');
-
-      if (sim3D.isOverflow) {
-        compBadge.textContent = '⚠️ Шекарадан асты!';
-        compBadge.className = 'px-2.5 py-0.5 rounded-full bg-rose-500/25 border border-rose-400/50 text-rose-200 text-[10px] font-extrabold';
-        normNote.textContent = '⚠️ Ғимарат бұрыштары учаске шекарасынан шығып кетті. Құрылыс рұқсат етілмейді.';
-        normNote.className = 'text-[10px] text-rose-300 pt-1 border-t border-white/10 font-bold';
-      } else if (activeData.has_red_line) {
-        compBadge.textContent = '⚡ Қызыл сызық ескертуі';
-        compBadge.className = 'px-2.5 py-0.5 rounded-full bg-amber-500/25 border border-amber-400/50 text-amber-200 text-[10px] font-extrabold';
-        normNote.textContent = `ℹ️ Шекара ішінде, бірақ учаскеде қызыл сызық (${activeData.geo_short}) тіркелген — кемінде 3 м шегініс сақтаңыз.`;
-        normNote.className = 'text-[10px] text-amber-300 pt-1 border-t border-white/10';
-      } else {
-        compBadge.textContent = '✓ Шекара ішінде';
-        compBadge.className = 'px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-extrabold';
-        normNote.textContent = '✓ Ғимарат учаске шекарасы ішінде орналасқан.';
-        normNote.className = 'text-[10px] text-emerald-300 pt-1 border-t border-white/10';
-      }
-    }
-
-    window.setSimBuildingType = (typeKey) => {
-      const spec = BUILDING_TYPES[typeKey];
-      if (!spec) return;
-      sim3D.type = typeKey;
-      sim3D.w = spec.defaultW;
-      sim3D.d = spec.defaultD;
-      document.getElementById('simWidthSlider').value = spec.defaultW;
-      document.getElementById('simDepthSlider').value = spec.defaultD;
-      Object.keys(BUILDING_TYPES).forEach(k => {
-        const btn = document.getElementById(`simType-${k}`);
-        if (!btn) return;
-        btn.className = k === typeKey
-          ? 'sim-type-btn p-2.5 rounded-2xl bg-indigo-600 border border-cyan-400/50 text-left transition'
-          : 'sim-type-btn p-2.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-left transition';
-      });
-      rebuildSimBuilding3D();
-    };
-
-    window.updateSimFromControls = () => {
-      sim3D.w = Number(document.getElementById('simWidthSlider').value) || 12;
-      sim3D.d = Number(document.getElementById('simDepthSlider').value) || 10;
-      sim3D.rot = Number(document.getElementById('simRotSlider').value) || 0;
-      sim3D.posX = Number(document.getElementById('simPosXSlider').value) || 0;
-      sim3D.posZ = Number(document.getElementById('simPosZSlider').value) || 0;
-      rebuildSimBuilding3D();
-    };
-
-    window.nudgeSimPosition = (dx, dz) => {
-      sim3D.posX += dx;
-      sim3D.posZ += dz;
-      document.getElementById('simPosXSlider').value = sim3D.posX;
-      document.getElementById('simPosZSlider').value = sim3D.posZ;
-      rebuildSimBuilding3D();
-    };
-
-    window.resetSimPlacement = () => {
-      sim3D.posX = 0; sim3D.posZ = 0; sim3D.rot = 0;
-      document.getElementById('simPosXSlider').value = 0;
-      document.getElementById('simPosZSlider').value = 0;
-      document.getElementById('simRotSlider').value = 0;
-      rebuildSimBuilding3D();
-    };
-
-    window.saveSimScenario = () => {
-      const spec = BUILDING_TYPES[sim3D.type];
-      const totalAreaM2 = Math.round((activeData.area || 0.08) * 10000);
-      const footprintM2 = Math.round(sim3D.w * sim3D.d);
-      sim3D.scenarios.unshift({
-        id: 'sc_' + Date.now(),
-        cad: activeData.cadastral_number,
-        type: sim3D.type,
-        label: spec.label,
-        w: sim3D.w,
-        d: sim3D.d,
-        rot: sim3D.rot,
-        posX: sim3D.posX,
-        posZ: sim3D.posZ,
-        footprintM2,
-        grossM2: footprintM2 * spec.floors,
-        ratio: Math.min(100, (footprintM2 / Math.max(1, totalAreaM2)) * 100).toFixed(1),
-        overflow: sim3D.isOverflow
-      });
-      localStorage.setItem('geocheck_sim_scenarios_v2', JSON.stringify(sim3D.scenarios.slice(0, 9)));
-      renderSimScenarios();
-      window.showToast(`Құрылыс сценарийі сақталды: ${spec.label} (${sim3D.w}×${sim3D.d} м)`, 'success');
-    };
-
-    window.loadSimScenario = (id) => {
-      const item = sim3D.scenarios.find(s => s.id === id);
-      if (!item) return;
-      window.setSimBuildingType(item.type);
-      sim3D.w = item.w; sim3D.d = item.d; sim3D.rot = item.rot; sim3D.posX = item.posX; sim3D.posZ = item.posZ;
-      document.getElementById('simWidthSlider').value = item.w;
-      document.getElementById('simDepthSlider').value = item.d;
-      document.getElementById('simRotSlider').value = item.rot;
-      document.getElementById('simPosXSlider').value = item.posX;
-      document.getElementById('simPosZSlider').value = item.posZ;
-      rebuildSimBuilding3D();
-    };
-
-    window.deleteSimScenario = (id) => {
-      sim3D.scenarios = sim3D.scenarios.filter(s => s.id !== id);
-      localStorage.setItem('geocheck_sim_scenarios_v2', JSON.stringify(sim3D.scenarios));
-      renderSimScenarios();
-    };
-
-    function renderSimScenarios() {
-      const grid = document.getElementById('simScenariosGrid');
-      const countEl = document.getElementById('simScenarioCount');
-      if (countEl) countEl.textContent = `${sim3D.scenarios.length} сценарий`;
-      if (!grid) return;
-      if (sim3D.scenarios.length === 0) {
-        grid.innerHTML = `<div class="col-span-full p-3 rounded-xl bg-white/5 border border-white/10 text-[11px] text-slate-400 text-center">Салыстыру үшін жоғарыдағы «+ Сценарий сақтау» батырмасын басып бірнеше нұсқа қосыңыз.</div>`;
-        return;
-      }
-      grid.innerHTML = sim3D.scenarios.map(s => `
-        <div class="p-3 rounded-2xl bg-slate-900/90 border ${s.overflow ? 'border-rose-500/40' : 'border-cyan-400/25'} text-xs space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <b class="text-white text-[11px]">${s.label}</b>
-            <span class="text-[9px] px-1.5 py-0.5 rounded font-bold ${s.overflow ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/20 text-emerald-300'}">${s.overflow ? 'Шекарадан асты' : 'Сәйкес'}</span>
-          </div>
-          <div class="text-[10px] text-slate-300 font-mono">${s.w}м × ${s.d}м • Пайдалану: ${s.ratio}% • Жалпы: ${s.grossM2} м²</div>
-          <div class="flex items-center justify-between pt-1">
-            <button type="button" onclick="loadSimScenario('${s.id}')" class="text-[10px] font-bold text-cyan-300 hover:underline">Жүктеу</button>
-            <button type="button" onclick="deleteSimScenario('${s.id}')" class="text-[10px] font-bold text-rose-400 hover:underline">Өшіру</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    // --- D. AI CHANGE DETECTION ENGINE ---
-    const CHANGE_TIMELINE = [
-      { id: '2021-06', label: '2021-06', pct: 26.4, objects: [
-        { name: 'Жаңа негізгі ғимарат іргетасы', conf: '94%', area: '165 м²', tone: 'rose' },
-        { name: 'Қоршау және кіреберіс жолы', conf: '89%', area: '84 м²', tone: 'amber' },
-        { name: 'Жасыл аймақтың азаюы', conf: '86%', area: '112 м²', tone: 'cyan' }
-      ]},
-      { id: '2022-09', label: '2022-09', pct: 18.4, objects: [
-        { name: 'Қосымша құрылыс нысаны (оңтүстік-шығыс)', conf: '92%', area: '92 м²', tone: 'rose' },
-        { name: 'Көлік тұрағы алаңы', conf: '88%', area: '64 м²', tone: 'amber' }
-      ]},
-      { id: '2023-08', label: '2023-08', pct: 11.2, objects: [
-        { name: 'Шатыр жабынының жаңаруы', conf: '91%', area: '78 м²', tone: 'amber' },
-        { name: 'Шаруашылық павильоны', conf: '83%', area: '34 м²', tone: 'rose' }
-      ]},
-      { id: '2024-10', label: '2024-10', pct: 4.8, objects: [
-        { name: 'Кішігірім абаттандыру өзгерісі', conf: '85%', area: '26 м²', tone: 'cyan' }
-      ]}
-    ];
-
-    const changeState = {
-      mode: 'slider',
-      selectedDateIdx: 1,
-      sliderPct: 50,
-      customBeforeImg: null,
-      customAfterImg: null,
-      history: JSON.parse(localStorage.getItem('geocheck_change_history_v2') || '[]')
-    };
-
-    function initChangeDetection() {
-      const btnHost = document.getElementById('changeTimelineButtons');
-      if (btnHost) {
-        btnHost.innerHTML = CHANGE_TIMELINE.map((t, idx) => `
-          <button id="changeDateBtn-${idx}" type="button" onclick="selectChangeDate(${idx})" class="px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold transition ${idx === changeState.selectedDateIdx ? 'bg-cyan-500 text-slate-950' : 'bg-white/10 text-slate-200 hover:bg-white/20'}">${t.label}</button>
-        `).join('');
-      }
-      renderChangeHistory();
-    }
-
-    function drawSyntheticSatelliteScene(canvas, isAfter, dateIdx) {
-      if (!canvas) return;
-      const w = canvas.width = canvas.parentElement?.clientWidth || 640;
-      const h = canvas.height = canvas.parentElement?.clientHeight || 320;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-
-      const customImg = isAfter ? changeState.customAfterImg : changeState.customBeforeImg;
-      if (customImg) {
-        ctx.drawImage(customImg, 0, 0, w, h);
-      } else {
-        const grad = ctx.createLinearGradient(0, 0, w, h);
-        grad.addColorStop(0, isAfter ? '#0b1d36' : '#0d2238');
-        grad.addColorStop(1, isAfter ? '#091529' : '#0d2835');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, w, h);
-
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
-        ctx.lineWidth = 14;
-        ctx.beginPath(); ctx.moveTo(0, h * 0.22); ctx.lineTo(w, h * 0.18); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(w * 0.18, 0); ctx.lineTo(w * 0.15, h); ctx.stroke();
-
-        const treeCount = isAfter ? 6 : 12 - dateIdx;
-        for (let i = 0; i < treeCount; i++) {
-          ctx.fillStyle = 'rgba(16, 185, 129, 0.22)';
-          ctx.beginPath();
-          ctx.arc(w * (0.3 + ((i * 19) % 45) / 100), h * (0.32 + ((i * 23) % 42) / 100), 18 + (i % 3) * 6, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        ctx.strokeStyle = '#38bdf8';
-        ctx.lineWidth = 2.5;
-        ctx.setLineDash([6, 4]);
-        ctx.strokeRect(w * 0.24, h * 0.28, w * 0.52, h * 0.52);
-        ctx.setLineDash([]);
-
-        ctx.fillStyle = '#334155';
-        ctx.fillRect(w * 0.30, h * 0.35, w * 0.16, h * 0.22);
-        ctx.strokeStyle = '#94a3b8';
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(w * 0.30, h * 0.35, w * 0.16, h * 0.22);
-
-        if (isAfter) {
-          ctx.fillStyle = 'rgba(99, 102, 241, 0.55)';
-          ctx.fillRect(w * 0.52, h * 0.36, w * 0.18, h * 0.24);
-          ctx.strokeStyle = '#f43f5e';
-          ctx.lineWidth = 2.5;
-          ctx.fillStyle = 'rgba(244, 63, 94, 0.22)';
-          ctx.fillRect(w * 0.50, h * 0.34, w * 0.22, h * 0.28);
-          ctx.strokeRect(w * 0.50, h * 0.34, w * 0.22, h * 0.28);
-
-          if (dateIdx <= 2) {
-            ctx.strokeStyle = '#f59e0b';
-            ctx.fillStyle = 'rgba(245, 158, 11, 0.20)';
-            ctx.fillRect(w * 0.31, h * 0.61, w * 0.19, h * 0.14);
-            ctx.strokeRect(w * 0.31, h * 0.61, w * 0.19, h * 0.14);
-          }
-
-          ctx.fillStyle = '#ffffff';
-          ctx.font = 'bold 11px monospace';
-          ctx.fillText('AI: ЖАҢА НЫСАН (+94%)', w * 0.50, h * 0.32);
-        }
-      }
-
-      ctx.fillStyle = 'rgba(226, 232, 240, 0.7)';
-      ctx.font = '10px monospace';
-      ctx.fillText(`${activeData.cadastral_number} | ${activeData.coords[0].toFixed(4)}, ${activeData.coords[1].toFixed(4)}`, 12, h - 10);
-    }
-
-    function renderChangeDetectionView() {
-      const item = CHANGE_TIMELINE[changeState.selectedDateIdx] || CHANGE_TIMELINE[1];
-      document.getElementById('changeBeforeBadge').textContent = `БҰРЫН: ${item.label}`;
-      document.getElementById('changeSplitBeforeTag').textContent = `БҰРЫН: ${item.label}`;
-      document.getElementById('changePercentValue').textContent = `${item.pct}%`;
-      document.getElementById('changePercentBar').style.width = `${Math.min(100, item.pct * 2.5)}%`;
-
-      const listEl = document.getElementById('changeObjectsList');
-      if (listEl) {
-        listEl.innerHTML = item.objects.map(o => `
-          <div class="p-2.5 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between gap-2">
-            <div>
-              <div class="font-bold text-white text-[11px]">${o.name}</div>
-              <div class="text-[10px] text-slate-400">Аумағы: ${o.area}</div>
-            </div>
-            <span class="px-2 py-0.5 rounded-lg text-[10px] font-mono font-bold ${o.tone === 'rose' ? 'bg-rose-500/20 text-rose-300' : o.tone === 'amber' ? 'bg-amber-500/20 text-amber-300' : 'bg-cyan-500/20 text-cyan-300'}">${o.conf}</span>
-          </div>
-        `).join('');
-      }
-
-      const afterCanvas = document.getElementById('changeAfterCanvas');
-      const beforeCanvas = document.getElementById('changeBeforeCanvas');
-      const wrap = document.getElementById('changeSliderWrap');
-      if (afterCanvas && beforeCanvas && wrap) {
-        drawSyntheticSatelliteScene(afterCanvas, true, changeState.selectedDateIdx);
-        beforeCanvas.style.width = `${wrap.clientWidth || 640}px`;
-        drawSyntheticSatelliteScene(beforeCanvas, false, changeState.selectedDateIdx);
-      }
-
-      drawSyntheticSatelliteScene(document.getElementById('changeSplitBeforeCanvas'), false, changeState.selectedDateIdx);
-      drawSyntheticSatelliteScene(document.getElementById('changeSplitAfterCanvas'), true, changeState.selectedDateIdx);
-    }
-
-    window.setChangeViewMode = (mode) => {
-      changeState.mode = mode;
-      document.getElementById('changeSliderWrap').classList.toggle('hidden', mode !== 'slider');
-      document.getElementById('changeSplitWrap').classList.toggle('hidden', mode !== 'split');
-      document.getElementById('changeModeSliderBtn').className = mode === 'slider' ? 'px-3 py-1 rounded-lg bg-cyan-500 text-slate-950 font-extrabold transition' : 'px-3 py-1 rounded-lg text-slate-300 hover:text-white font-bold transition';
-      document.getElementById('changeModeSplitBtn').className = mode === 'split' ? 'px-3 py-1 rounded-lg bg-cyan-500 text-slate-950 font-extrabold transition' : 'px-3 py-1 rounded-lg text-slate-300 hover:text-white font-bold transition';
-      renderChangeDetectionView();
-    };
-
-    window.selectChangeDate = (idx) => {
-      changeState.selectedDateIdx = idx;
-      CHANGE_TIMELINE.forEach((_, i) => {
-        const btn = document.getElementById(`changeDateBtn-${i}`);
-        if (btn) btn.className = `px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold transition ${i === idx ? 'bg-cyan-500 text-slate-950' : 'bg-white/10 text-slate-200 hover:bg-white/20'}`;
-      });
-      renderChangeDetectionView();
-    };
-
-    window.updateBeforeAfterSlider = (val) => {
-      const clip = document.getElementById('changeBeforeClip');
-      const line = document.getElementById('changeDividerLine');
-      if (clip) clip.style.width = `${val}%`;
-      if (line) line.style.left = `${val}%`;
-    };
-
-    window.handleCustomChangeUpload = (input, which) => {
-      if (!input.files || !input.files[0]) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const img = new Image();
-        img.onload = () => {
-          if (which === 'before') changeState.customBeforeImg = img;
-          else changeState.customAfterImg = img;
-          renderChangeDetectionView();
-          window.showToast(`${which === 'before' ? 'Бұрынғы' : 'Қазіргі'} сурет жүктелді!`, 'success');
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(input.files[0]);
-    };
-
-    window.runDemoChangeAnalysis = () => {
-      const item = CHANGE_TIMELINE[changeState.selectedDateIdx];
-      renderChangeDetectionView();
-      addNotification({
-        title: `AI Change Detection: ${activeData.cadastral_number}`,
-        body: `${item.label} → 2026-12 аралығында ${item.pct}% аумақ өзгерісі (демо AI талдау) анықталды.`,
-        level: 'info'
-      });
-      window.showToast(`AI өзгеріс талдауы аяқталды: ${item.pct}%`, 'success');
-    };
-
-    window.saveChangeSnapshot = () => {
-      const item = CHANGE_TIMELINE[changeState.selectedDateIdx];
-      changeState.history.unshift({
-        id: 'ch_' + Date.now(),
-        cad: activeData.cadastral_number,
-        dateLabel: item.label,
-        pct: item.pct
-      });
-      localStorage.setItem('geocheck_change_history_v2', JSON.stringify(changeState.history.slice(0, 12)));
-      renderChangeHistory();
-      window.showToast('Өзгеріс нәтижесі тарихқа сақталды!', 'success');
-    };
-
-    window.loadChangeHistoryItem = (dateLabel) => {
-      const idx = CHANGE_TIMELINE.findIndex(t => t.label === dateLabel);
-      if (idx >= 0) window.selectChangeDate(idx);
-    };
-
-    function renderChangeHistory() {
-      const host = document.getElementById('changeHistoryList');
-      if (!host) return;
-      if (changeState.history.length === 0) {
-        host.innerHTML = `<div class="text-[10px] text-slate-400">Әзірге сақталған жазба жоқ.</div>`;
-        return;
-      }
-      host.innerHTML = changeState.history.map(h => `
-        <div onclick="loadChangeHistoryItem('${h.dateLabel}')" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 cursor-pointer flex items-center justify-between text-[10px]">
-          <span class="font-mono text-slate-200">${h.cad} (${h.dateLabel})</span>
-          <span class="font-bold text-amber-300">${h.pct}%</span>
-        </div>
-      `).join('');
-    }
-
-    // --- E. BOUNDARY CONFLICT AI ENGINE ---
-    let conflictMapInstance = null;
-    let conflictLayers = [];
-    let lastConflictSummary = { status: 'Тексерілмеген', hasOverlap: false, pairs: [], isDemoTest: false };
-
-    function haversineMeters(a, b) {
-      const R = 6371000;
-      const dLat = ((b[0] - a[0]) * Math.PI) / 180;
-      const dLng = ((b[1] - a[1]) * Math.PI) / 180;
-      const lat1 = (a[0] * Math.PI) / 180;
-      const lat2 = (b[0] * Math.PI) / 180;
-      const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
-      return 2 * R * Math.asin(Math.sqrt(h));
-    }
-
-    function getPolygonBoundsRect(poly) {
-      const lats = poly.map(p => p[0]), lngs = poly.map(p => p[1]);
-      return { minLat: Math.min(...lats), maxLat: Math.max(...lats), minLng: Math.min(...lngs), maxLng: Math.max(...lngs) };
-    }
-
-    function initConflictMap() {
-      if (conflictMapInstance) {
-        setTimeout(() => conflictMapInstance.invalidateSize(), 60);
-        return;
-      }
-      const el = document.getElementById('conflictMap');
-      if (!el || typeof L === 'undefined') return;
-      conflictMapInstance = L.map('conflictMap', { scrollWheelZoom: true }).setView([43.204952, 76.874929], 16);
-      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-        attribution: '&copy; Esri • Boundary Conflict AI',
-        maxZoom: 19
-      }).addTo(conflictMapInstance);
-    }
-
-    function populateConflictCheckboxes() {
-      const host = document.getElementById('conflictParcelCheckboxes');
-      if (!host) return;
-      const keys = Object.keys(SCENARIOS);
-      const checkedKeys = Array.from(host.querySelectorAll('input:checked')).map(i => i.value);
-      const defaultSelected = checkedKeys.length >= 2 ? checkedKeys : keys.slice(0, 2);
-
-      host.innerHTML = keys.map(k => {
-        const s = SCENARIOS[k];
-        const isChecked = defaultSelected.includes(k);
-        return `
-          <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer text-xs font-mono font-bold text-slate-800">
-            <input type="checkbox" value="${k}" ${isChecked ? 'checked' : ''} class="conflict-cb accent-indigo-600 rounded" />
-            <span>${s.cadastral_number}</span>
-            ${s.is_demo ? '<span class="text-[9px] font-sans px-1 py-0.2 rounded bg-amber-100 text-amber-800">DEMO</span>' : ''}
-          </label>
-        `;
-      }).join('');
-    }
-
-    window.loadDemoOverlapCase = () => window.runBoundaryConflictCheck(true);
-
-    window.runBoundaryConflictCheck = (useDemoOverlap = false) => {
-      initConflictMap();
-      if (!conflictMapInstance) return;
-
-      conflictLayers.forEach(l => conflictMapInstance.removeLayer(l));
-      conflictLayers = [];
-
-      let parcels = [];
-      if (useDemoOverlap) {
-        const base = activeData;
-        const basePoly = (base.polygon && base.polygon.length >= 3)
-          ? base.polygon
-          : [
-              [base.coords[0] + 0.00025, base.coords[1] - 0.00035],
-              [base.coords[0] + 0.00025, base.coords[1] + 0.00035],
-              [base.coords[0] - 0.00025, base.coords[1] + 0.00035],
-              [base.coords[0] - 0.00025, base.coords[1] - 0.00035]
-            ];
-        const shiftedPoly = basePoly.map(([lat, lng]) => [+(lat + 0.00018).toFixed(6), +(lng + 0.00028).toFixed(6)]);
-        parcels = [
-          { cad: base.cadastral_number, coords: base.coords, poly: basePoly },
-          { cad: 'DEMO-NEIGHBOR-991 (Тестілік көрші)', coords: [base.coords[0] + 0.00018, base.coords[1] + 0.00028], poly: shiftedPoly }
-        ];
-      } else {
-        const selectedKeys = Array.from(document.querySelectorAll('.conflict-cb:checked')).map(i => i.value);
-        if (selectedKeys.length < 2) {
-          window.showToast('Салыстыру үшін кемінде 2 учаске таңдаңыз!', 'error');
-          return;
-        }
-        parcels = selectedKeys.map(k => {
-          const s = SCENARIOS[k];
-          const poly = (s.polygon && s.polygon.length >= 3)
-            ? s.polygon
-            : [
-                [s.coords[0] + 0.00015, s.coords[1] - 0.00022],
-                [s.coords[0] + 0.00015, s.coords[1] + 0.00022],
-                [s.coords[0] - 0.00015, s.coords[1] + 0.00022],
-                [s.coords[0] - 0.00015, s.coords[1] - 0.00022]
-              ];
-          return { cad: s.cadastral_number, coords: s.coords, poly };
-        });
-      }
-
-      const pairs = [];
-      let anyOverlap = false;
-      const allBounds = [];
-
-      for (let i = 0; i < parcels.length; i++) {
-        for (let j = i + 1; j < parcels.length; j++) {
-          const a = parcels[i], b = parcels[j];
-          const ra = getPolygonBoundsRect(a.poly), rb = getPolygonBoundsRect(b.poly);
-          const ovMinLat = Math.max(ra.minLat, rb.minLat);
-          const ovMaxLat = Math.min(ra.maxLat, rb.maxLat);
-          const ovMinLng = Math.max(ra.minLng, rb.minLng);
-          const ovMaxLng = Math.min(ra.maxLng, rb.maxLng);
-
-          const hasOverlap = ovMaxLat > ovMinLat && ovMaxLng > ovMinLng;
-          const centerDist = Math.round(haversineMeters(a.coords, b.coords));
-          let overlapAreaM2 = 0;
-
-          if (hasOverlap) {
-            anyOverlap = true;
-            const hM = haversineMeters([ovMinLat, ovMinLng], [ovMaxLat, ovMinLng]);
-            const wM = haversineMeters([ovMinLat, ovMinLng], [ovMinLat, ovMaxLng]);
-            overlapAreaM2 = Math.round(hM * wM);
-            const ovRect = L.rectangle([[ovMinLat, ovMinLng], [ovMaxLat, ovMaxLng]], {
-              color: '#e11d48',
-              weight: 3,
-              fillColor: '#f43f5e',
-              fillOpacity: 0.45
-            }).bindPopup(`<b>⚠️ Шекара қабаттасу аймағы!</b><br/>Аумағы: ~${overlapAreaM2} м²`).addTo(conflictMapInstance);
-            conflictLayers.push(ovRect);
-          }
-
-          pairs.push({ a: a.cad, b: b.cad, distM: centerDist, hasOverlap, overlapAreaM2 });
-        }
-      }
-
-      parcels.forEach((p, idx) => {
-        const isConflicting = anyOverlap && (useDemoOverlap || idx < 2);
-        const layer = L.polygon(p.poly, {
-          color: isConflicting ? '#e11d48' : '#10b981',
-          weight: 2.5,
-          fillColor: isConflicting ? '#f43f5e' : '#10b981',
-          fillOpacity: 0.22
-        }).bindPopup(`<b>${p.cad}</b><br/>WGS84: ${p.coords[0].toFixed(5)}, ${p.coords[1].toFixed(5)}`).addTo(conflictMapInstance);
-        conflictLayers.push(layer);
-        allBounds.push(layer.getBounds());
-      });
-
-      if (allBounds.length > 0) {
-        const combined = allBounds.reduce((acc, b) => acc.extend(b), L.latLngBounds(allBounds[0]));
-        conflictMapInstance.fitBounds(combined, { padding: [45, 45], maxZoom: 17 });
-      }
-
-      const modeBadge = document.getElementById('conflictDataModeBadge');
-      if (modeBadge) modeBadge.textContent = useDemoOverlap ? 'ТЕСТІЛІК МЫСАЛ (DEMO)' : 'Нақты координаттарды салыстыру';
-
-      const verdict = document.getElementById('conflictVerdictBanner');
-      if (verdict) {
-        if (anyOverlap) {
-          verdict.className = 'p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs flex flex-wrap items-center justify-between gap-3';
-          verdict.innerHTML = `
-            <div>
-              <b class="text-rose-700 text-sm">⚠️ Шекара қабаттасуы анықталды! ${useDemoOverlap ? '(Тестілік DEMO мысал)' : ''}</b>
-              <p class="text-rose-900 mt-0.5">Картада қызыл түспен белгіленген қабаттасу аймағы табылды. Кадастрлық түсірілімді нақтылау қажет.</p>
-            </div>
-            <span class="px-3 py-1 rounded-xl bg-rose-600 text-white font-extrabold">Қақтығыс бар</span>
-          `;
-          addNotification({
-            title: 'Boundary Conflict AI: Қабаттасу табылды',
-            body: `${pairs[0]?.a} және ${pairs[0]?.b} арасында ~${pairs[0]?.overlapAreaM2 || 0} м² шекара сәйкессіздігі анықталды.`,
-            level: 'error'
-          });
-        } else {
-          verdict.className = 'p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs flex flex-wrap items-center justify-between gap-3';
-          verdict.innerHTML = `
-            <div>
-              <b class="text-emerald-800 text-sm">✓ Шекара қабаттасуы анықталған жоқ</b>
-              <p class="text-emerald-900 mt-0.5">Таңдалған учаскелердің WGS84 контурлары бір-бірімен қиылыспайды (жасыл түспен белгіленді).</p>
-            </div>
-            <span class="px-3 py-1 rounded-xl bg-emerald-600 text-white font-extrabold">Таза</span>
-          `;
-        }
-      }
-
-      const tbody = document.getElementById('conflictDiffTableBody');
-      if (tbody) {
-        tbody.innerHTML = pairs.map(pr => `
-          <tr>
-            <td class="p-3 font-mono font-bold text-slate-800">${pr.a} ↔ ${pr.b}</td>
-            <td class="p-3 font-mono text-slate-600">${pr.distM.toLocaleString('kk-KZ')} м</td>
-            <td class="p-3">${pr.hasOverlap ? `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-bold">Қабаттасу (~${pr.overlapAreaM2} м²)</span>` : `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold">Сәйкес</span>`}</td>
-          </tr>
-        `).join('');
-      }
-
-      const expList = document.getElementById('conflictExplanationList');
-      if (expList) {
-        expList.innerHTML = anyOverlap
-          ? `
-            <li>• <b>Себеп 1:</b> Ескі жергілікті координаталар жүйесінен (СК-42/МСК) WGS84 жүйесіне көшіру кезіндегі ығысу болуы мүмкін.</li>
-            <li>• <b>Себеп 2:</b> Көршілес учаскенің қоршауы немесе мемлекеттік акт шекарасы нақты геодезиялық өлшеммен сәйкес келмеуі ықтимал.</li>
-            <li>• <b>Ұсыныс:</b> «Азаматтарға арналған үкімет» (ЕГКН) арқылы шекараны нақтылау (вынос границ в натуру) жүргізу қажет.</li>
-          `
-          : `
-            <li>• Барлық таңдалған полигондардың WGS84 шекаралары бір-бірінен қауіпсіз қашықтықта орналасқан.</li>
-            <li>• Координаталық қабаттасу және көршілес даулы аймақ тіркелмеді.</li>
-          `;
-      }
-
-      lastConflictSummary = {
-        status: anyOverlap ? 'Қабаттасу анықталды' : 'Қабаттасу жоқ (Таза)',
-        hasOverlap: anyOverlap,
-        pairs,
-        isDemoTest: useDemoOverlap
-      };
-    };
-
-    window.exportConflictPDF = () => {
-      window.showToast('Шекара тексеру PDF есебі дайындалуда...', 'info');
-      const div = document.createElement('div');
-      div.style.padding = '24px';
-      div.style.fontFamily = 'Inter, sans-serif';
-      div.innerHTML = `
-        <h2 style="color:#0f172a; border-bottom:2px solid #4f46e5; padding-bottom:8px;">GeoCheck AI — Boundary Conflict AI Есебі</h2>
-        <p style="font-size:12px; color:#475569;">Күні: ${new Date().toLocaleString('kk-KZ')} | Режим: ${lastConflictSummary.isDemoTest ? 'Тестілік мысал (DEMO)' : 'Нақты координаттар'}</p>
-        <p style="font-size:14px; font-weight:700; color:${lastConflictSummary.hasOverlap ? '#e11d48' : '#059669'};">Қорытынды: ${lastConflictSummary.status}</p>
-        <table style="width:100%; border-collapse:collapse; margin-top:12px; font-size:12px;">
-          <thead><tr style="background:#0f172a; color:#fff;"><th style="padding:8px; text-align:left;">Учаскелер</th><th style="padding:8px; text-align:left;">Арақашықтық</th><th style="padding:8px; text-align:left;">Нәтиже</th></tr></thead>
-          <tbody>
-            ${(lastConflictSummary.pairs || []).map(p => `<tr><td style="padding:8px; border:1px solid #cbd5e1;">${p.a} ↔ ${p.b}</td><td style="padding:8px; border:1px solid #cbd5e1;">${p.distM} м</td><td style="padding:8px; border:1px solid #cbd5e1;">${p.hasOverlap ? `Қабаттасу (~${p.overlapAreaM2} м²)` : 'Таза'}</td></tr>`).join('')}
-          </tbody>
-        </table>
-      `;
-      if (typeof html2pdf !== 'undefined') html2pdf().set({ filename: `GeoCheck_Boundary_Conflict_${Date.now()}.pdf`, margin: 10 }).from(div).save();
-    };
-
-    // --- F. LEGAL HISTORY TIMELINE ENGINE ---
-    let legalHistoryStore = JSON.parse(localStorage.getItem('geocheck_legal_history_v2') || '{}');
-
-    function logParcelHistoryEvent(cad, entry) {
-      if (!cad) return;
-      const norm = normalizeCadastralNumber(cad);
-      if (!legalHistoryStore[norm]) legalHistoryStore[norm] = [];
-      legalHistoryStore[norm].unshift({
-        id: 'lh_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-        date: new Date().toLocaleString('kk-KZ', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }),
-        type: entry.type || 'Тексеру',
-        status: entry.status || 'Расталған',
-        note: entry.note || ''
-      });
-      legalHistoryStore[norm] = legalHistoryStore[norm].slice(0, 25);
-      localStorage.setItem('geocheck_legal_history_v2', JSON.stringify(legalHistoryStore));
-      if (activeWorkspaceTab === 'legalHistory') renderLegalHistory();
-    }
-
-    function renderLegalHistory() {
-      const cad = activeData.cadastral_number;
-      const badge = document.getElementById('legalHistoryCadBadge');
-      if (badge) badge.textContent = cad;
-      const host = document.getElementById('legalHistoryTimeline');
-      if (!host) return;
-
-      const userLogs = legalHistoryStore[cad] || [];
-      const baseSystemEntry = {
-        date: 'Ағымдағы сессия',
-        type: 'Кадастрлық дереккөз мәртебесі',
-        status: activeData.is_demo ? 'Тестілік (DEMO)' : 'Расталған WGS84',
-        note: `Мекенжай: ${activeData.official_address || activeData.district} • Ауданы: ${activeData.area} га • Құқық: ${activeData.owner_type || '—'} • Дереккөз: ${activeData.source_label || '—'}.`
-      };
-      const allEntries = [...userLogs, baseSystemEntry];
-
-      host.innerHTML = allEntries.map(item => {
-        const isWarn = item.status.includes('Ескерту') || item.status.includes('Мерзімі') || item.status.includes('DEMO');
-        const dotColor = isWarn ? 'bg-amber-500' : 'bg-indigo-600';
-        const pillClass = isWarn ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800';
-        return `
-          <div class="relative">
-            <span class="absolute -left-[31px] top-1.5 w-3.5 h-3.5 rounded-full ${dotColor} ring-4 ring-white shadow-sm"></span>
-            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-xs font-extrabold text-slate-900">${escapeHtml(item.type)}</span>
-                <div class="flex items-center gap-2">
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${pillClass}">${escapeHtml(item.status)}</span>
-                  <span class="text-[10px] font-mono text-slate-500">${escapeHtml(item.date)}</span>
-                </div>
-              </div>
-              <p class="text-xs text-slate-700 leading-relaxed">${escapeHtml(item.note)}</p>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    window.addManualHistoryEntry = () => {
-      const type = document.getElementById('histEntryType').value;
-      const status = document.getElementById('histEntryStatus').value;
-      const noteInput = document.getElementById('histEntryNote');
-      const note = noteInput.value.trim();
-      if (!note) {
-        window.showToast('Өзгеріс немесе құжат туралы түсініктеме жазыңыз!', 'error');
-        return;
-      }
-      logParcelHistoryEvent(activeData.cadastral_number, { type, status, note });
-      noteInput.value = '';
-      if (status === 'Мерзімі жақын') {
-        addNotification({
-          title: `Құжат мерзімі туралы ескерту: ${activeData.cadastral_number}`,
-          body: `${type}: ${note}`,
-          level: 'warning'
-        });
-      }
-      window.showToast('Құқықтық тарихқа жазба қосылды!', 'success');
-    };
-
-    // --- G. AI REPORT GENERATOR 2.0 (13-POINT EXECUTIVE TECHNICAL PDF) ---
-    function buildExecutiveReportHTML(twinImgDataUrl) {
-      const d = activeData;
-      const nowStr = new Date().toLocaleString('kk-KZ');
-      const areaM2 = Math.round((d.area || 0) * 10000).toLocaleString('kk-KZ');
-      const docStatus = document.getElementById('fileLabel')?.textContent || 'Қосымша файл жүктелмеген';
-      const riskColor = d.safety_index >= 80 ? '#059669' : d.safety_index >= 55 ? '#d97706' : '#e11d48';
-
-      return `
-        <div id="proPdfSheet" style="font-family:'Inter',Arial,sans-serif; color:#0f172a; background:#ffffff; padding:24px; border-radius:16px; border:1px solid #e2e8f0; max-width:780px; margin:0 auto; line-height:1.5;">
-          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid #4f46e5; padding-bottom:14px; margin-bottom:18px;">
-            <div style="display:flex; align-items:center; gap:10px;">
-              <div style="width:40px; height:40px; border-radius:10px; background:#0f172a; color:#34d399; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:16px;">GC</div>
-              <div>
-                <div style="font-size:20px; font-weight:800; color:#0f172a;">GeoCheck <span style="color:#4f46e5;">AI 2.0</span></div>
-                <div style="font-size:11px; color:#64748b;">Кешенді GIS, ML және Gemini RAG техникалық сараптама есебі</div>
-              </div>
-            </div>
-            <div style="text-align:right; font-size:11px; color:#475569;">
-              <div><b>Тексеру күні:</b> ${nowStr}</div>
-              <div><b>Есеп ID:</b> GC-${Date.now().toString().slice(-6)}</div>
-            </div>
-          </div>
-
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; font-size:12px;">
-            <div style="padding:10px 12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px;">
-              <div style="font-size:10px; color:#64748b; text-transform:uppercase; font-weight:700;">Жер учаскесінің атауы / Мекенжайы</div>
-              <div style="font-weight:700; margin-top:3px;">${escapeHtml(d.official_address || d.district)}</div>
-            </div>
-            <div style="padding:10px 12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px;">
-              <div style="font-size:10px; color:#64748b; text-transform:uppercase; font-weight:700;">Кадастрлық нөмірі</div>
-              <div style="font-family:monospace; font-size:14px; font-weight:800; color:#4f46e5; margin-top:3px;">${escapeHtml(d.cadastral_number)}</div>
-            </div>
-            <div style="padding:10px 12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px;">
-              <div style="font-size:10px; color:#64748b; text-transform:uppercase; font-weight:700;">WGS84 Координаталары</div>
-              <div style="font-family:monospace; font-weight:700; margin-top:3px;">${d.coords ? `${d.coords[0].toFixed(6)}°N, ${d.coords[1].toFixed(6)}°E` : '—'}</div>
-            </div>
-            <div style="padding:10px 12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px;">
-              <div style="font-size:10px; color:#64748b; text-transform:uppercase; font-weight:700;">Жер аумағы</div>
-              <div style="font-weight:800; margin-top:3px;">${d.area} га (${areaM2} м²)</div>
-            </div>
-          </div>
-
-          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:16px; font-size:12px;">
-            <div style="padding:12px; background:#0f172a; color:#ffffff; border-radius:12px;">
-              <div style="font-size:10px; color:#93c5fd; font-weight:700; text-transform:uppercase;">Нарықтық бағасы (ML)</div>
-              <div style="font-size:16px; font-weight:800; margin-top:4px;">${escapeHtml(d.predicted_price)}</div>
-            </div>
-            <div style="padding:12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px;">
-              <div style="font-size:10px; color:#64748b; font-weight:700; text-transform:uppercase;">Қауіпсіздік / Тәуекел</div>
-              <div style="font-size:16px; font-weight:800; color:${riskColor}; margin-top:4px;">${d.safety_index}% — ${escapeHtml(d.risk_level)}</div>
-            </div>
-            <div style="padding:12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px;">
-              <div style="font-size:10px; color:#64748b; font-weight:700; text-transform:uppercase;">Экология & Сейсмика</div>
-              <div style="font-size:12px; font-weight:700; margin-top:4px;">AQI: ${d.aqi || 36} | ${escapeHtml(d.seismic_dist || '—')}</div>
-            </div>
-          </div>
-
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px;">
-            <div style="padding:12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; font-size:11px;">
-              <div style="font-weight:800; color:#1e1b4b; margin-bottom:6px;">6. Картадағы орналасуы & ЕГКН төлқұжаты</div>
-              <div><b>Аймақ:</b> ${escapeHtml(d.district)}</div>
-              <div><b>Жер санаты:</b> ${escapeHtml(d.land_category || '—')}</div>
-              <div><b>Құқық түрі:</b> ${escapeHtml(d.owner_type || '—')}</div>
-              <div><b>Нысаналы мақсаты:</b> ${escapeHtml(d.purpose || '—')}</div>
-              <div style="margin-top:4px; color:#4f46e5; font-size:10px;"><b>Дереккөз:</b> ${escapeHtml(d.source_label || '—')}</div>
-            </div>
-            <div style="padding:12px; background:#040c21; color:#e2e8f0; border-radius:12px; text-align:center;">
-              <div style="font-size:11px; font-weight:800; color:#38bdf8; margin-bottom:6px; text-align:left;">7. 3D Digital Twin визуализациясы</div>
-              ${twinImgDataUrl
-                ? `<img src="${twinImgDataUrl}" style="width:100%; height:115px; object-fit:cover; border-radius:8px; border:1px solid rgba(56,189,248,0.35);" alt="3D Digital Twin" />`
-                : `<svg viewBox="0 0 260 100" style="width:100%; height:110px;"><polygon points="45,65 130,30 215,58 130,90" fill="#0284c7" fill-opacity="0.7" stroke="#7dd3fc" stroke-width="2"/><polygon points="45,55 130,20 215,48 130,80" fill="#38bdf8" fill-opacity="0.85" stroke="#e0f2fe" stroke-width="2"/><text x="130" y="54" fill="#ffffff" font-size="10" font-family="monospace" text-anchor="middle">${escapeHtml(d.cadastral_number)}</text></svg>`
-              }
-            </div>
-          </div>
-
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px; font-size:11px;">
-            <div style="padding:12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px;">
-              <div style="font-weight:800; color:#1e1b4b; margin-bottom:4px;">10. Құжаттарды тексеру нәтижесі</div>
-              <div><b>Жүктелген құжат:</b> ${escapeHtml(docStatus)}</div>
-              <div><b>Сәулет (Қызыл сызық):</b> ${escapeHtml(d.geo_short)} (${escapeHtml(d.geo_sub)})</div>
-            </div>
-            <div style="padding:12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px;">
-              <div style="font-weight:800; color:#1e1b4b; margin-bottom:4px;">11. Шекараларды тексеру (Boundary AI)</div>
-              <div><b>Мәртебе:</b> ${escapeHtml(lastConflictSummary.status)}</div>
-              <div><b>Тексерілген жұптар:</b> ${(lastConflictSummary.pairs || []).length}</div>
-            </div>
-          </div>
-
-          <div style="padding:14px; background:#eef2ff; border:1px solid #c7d2fe; border-radius:12px; margin-bottom:14px;">
-            <div style="font-size:12px; font-weight:800; color:#312e81; margin-bottom:6px;">12. Gemini RAG / AI Сараптамалық қорытындысы</div>
-            <ul style="margin:0; padding-left:18px; font-size:11px; color:#1e1b4b;">
-              ${(d.rag_report || []).map(r => `<li style="margin-bottom:4px;">${escapeHtml(r)}</li>`).join('')}
-            </ul>
-          </div>
-
-          <div style="border-top:1px solid #e2e8f0; padding-top:10px; font-size:10px; color:#64748b; display:flex; justify-content:space-between; gap:10px;">
-            <span>GeoCheck AI 2.0 алдын ала автоматты сараптама береді; бұл нотариустың немесе мемлекеттік органның ресми қорытындысы емес.</span>
-            <span style="white-space:nowrap; font-weight:700;">${nowStr}</span>
-          </div>
-        </div>
-      `;
-    }
-
-    window.openReportGeneratorModal = () => {
-      const modal = document.getElementById('reportGeneratorModal');
-      const host = document.getElementById('reportPreviewContainer');
-      const sub = document.getElementById('reportModalSub');
-      if (!modal || !host) return;
-      if (sub) sub.textContent = `Учаске: ${activeData.cadastral_number} • ${activeData.official_address || activeData.district}`;
-      const snap = captureDigitalTwinSnapshot();
-      host.innerHTML = buildExecutiveReportHTML(snap);
-      modal.classList.remove('hidden');
-    };
-
-    window.closeReportGeneratorModal = () => {
-      document.getElementById('reportGeneratorModal')?.classList.add('hidden');
-    };
-
-    window.generateProReportPDF = () => {
-      const sheet = document.getElementById('proPdfSheet');
-      if (!sheet) return;
-      window.showToast('Кәсіби PDF есеп (13 бөлім) жасалуда...', 'info');
-      if (typeof html2pdf !== 'undefined') {
-        html2pdf().set({
-          filename: `GeoCheck_AI_Report_${activeData.cadastral_number}.pdf`,
-          margin: 8,
-          image: { type: 'jpeg', quality: 0.96 },
-          html2canvas: { scale: 2, useCORS: true },
-          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-        }).from(sheet).save().then(() => {
-          addNotification({
-            title: 'Жаңа аналитикалық PDF есеп дайын',
-            body: `${activeData.cadastral_number} учаскесі бойынша 13 бөлімді толық PDF есеп жүктелді.`,
-            level: 'success'
-          });
-          window.showToast('Толық PDF есеп сәтті жүктелді!', 'success');
-        });
-      }
-    };
-
-    // =========================================================================
-    // 8. BOOT APPLICATION ON LOAD
-    // =========================================================================
-    // 8. BOTTOM INTERACTIVE 3D CADASTRAL MAP ENGINE (THREE.JS / WEBGL)
-    // =========================================================================
-    const bottom3DState = {
-      initialized: false,
-      animating: true,
-      isVisible: true,
-      scene: null,
-      camera: null,
-      renderer: null,
-      parcelMeshes: [],
-      selectedMesh: null,
-      hoveredMesh: null,
-      ctrl: { theta: 0.62, phi: 0.94, radius: 18.5, targetTheta: 0.62, targetPhi: 0.94, targetRadius: 18.5 },
-      isDragging: false,
-      dragDist: 0,
-      lastX: 0,
-      lastY: 0
-    };
-
-    const BOTTOM_3D_DEMO_PARCELS = [
-      { preset: 'egkn_ryskulbekova', cad: '20-313-036-468', addr: 'Бостандық ауданы, КазГАСА (DEMO 3D)', area: '0.42 га', safety: '94%', coords: '43.20495°N, 76.87493°E', x: 0, z: 0, w: 3.4, d: 2.8, h: 1.15, color: 0x0ea5e9, border: 0x67e8f9 },
-      { preset: 'egkn_dostyk', cad: '20-315-023-179', addr: 'Медеу ауданы, Достық 308 (DEMO 3D)', area: '0.18 га', safety: '89%', coords: '43.21226°N, 76.96871°E', x: -4.4, z: -2.2, w: 2.8, d: 2.4, h: 0.52, color: 0x2563eb, border: 0x60a5fa },
-      { preset: 'conflict', cad: '20-318-024-118', addr: 'Наурызбай ауданы (DEMO Қызыл сызық)', area: '0.08 га', safety: '72%', coords: '43.20350°N, 76.81650°E', x: 4.3, z: -2.0, w: 2.6, d: 2.2, h: 0.65, color: 0x6366f1, border: 0xa78bfa },
-      { preset: 'safe', cad: '20-313-089-402', addr: 'Бостандық ауданы (DEMO Таза учаске)', area: '0.12 га', safety: '96%', coords: '43.21650°N, 76.91450°E', x: -4.2, z: 2.4, w: 2.7, d: 2.2, h: 0.45, color: 0x1d4ed8, border: 0x38bdf8 },
-      { preset: 'danger', cad: '20-317-011-774', addr: 'Алатау ауданы (DEMO ЛЭП аймағы)', area: '0.06 га', safety: '41%', coords: '43.26120°N, 76.84210°E', x: 4.2, z: 2.5, w: 2.5, d: 2.1, h: 0.48, color: 0x4f46e5, border: 0xc084fc },
-      { preset: 'safe', cad: '20-312-041-205', addr: 'Әуезов ауданы (DEMO Учаске #6)', area: '0.15 га', safety: '91%', coords: '43.22140°N, 76.88910°E', x: 0, z: -4.5, w: 3.1, d: 2.0, h: 0.42, color: 0x0f2956, border: 0x38bdf8 },
-      { preset: 'egkn_dostyk', cad: '20-311-052-310', addr: 'Алмалы ауданы (DEMO Учаске #7)', area: '0.11 га', safety: '88%', coords: '43.24110°N, 76.93120°E', x: 0, z: 4.5, w: 3.0, d: 2.0, h: 0.42, color: 0x1e3a8a, border: 0x818cf8 }
-    ];
-
-    function initBottom3DCadastralMap() {
-      const host = document.getElementById('bottom3DCanvasHost');
-      if (!host || typeof THREE === 'undefined' || bottom3DState.initialized) return;
-
-      const w = Math.max(1, host.clientWidth || 1200);
-      const h = Math.max(1, host.clientHeight || 400);
-
-      const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x030919);
-      scene.fog = new THREE.FogExp2(0x030919, 0.024);
-
-      const camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 160);
-      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setSize(w, h);
-      host.innerHTML = '';
-      host.appendChild(renderer.domElement);
-
-      // Lighting
-      scene.add(new THREE.AmbientLight(0x93c5fd, 0.7));
-      const dirLight = new THREE.DirectionalLight(0xe0f2fe, 1.15);
-      dirLight.position.set(14, 24, 16);
-      scene.add(dirLight);
-      const cyanLight = new THREE.PointLight(0x38bdf8, 1.5, 45);
-      cyanLight.position.set(-8, 9, 8);
-      scene.add(cyanLight);
-      const violetLight = new THREE.PointLight(0x8b5cf6, 1.2, 42);
-      violetLight.position.set(9, 8, -9);
-      scene.add(violetLight);
-
-      // 3D Terrain Surface
-      const terrainGeo = new THREE.PlaneGeometry(34, 34, 44, 44);
-      terrainGeo.rotateX(-Math.PI / 2);
-      const posAttr = terrainGeo.attributes.position;
-      for (let i = 0; i < posAttr.count; i++) {
-        const vx = posAttr.getX(i), vz = posAttr.getZ(i);
-        const dist = Math.hypot(vx, vz);
-        const wave = Math.sin(vx * 0.28) * Math.cos(vz * 0.28) * 0.65 * Math.min(1, dist / 7);
-        posAttr.setY(i, wave - 0.18);
-      }
-      terrainGeo.computeVertexNormals();
-      scene.add(new THREE.Mesh(terrainGeo, new THREE.MeshStandardMaterial({ color: 0x06122e, roughness: 0.85, metalness: 0.25 })));
-      scene.add(new THREE.Mesh(terrainGeo, new THREE.MeshBasicMaterial({ color: 0x1d4ed8, wireframe: true, transparent: true, opacity: 0.18 })));
-
-      // Coordinate Grid
-      const grid = new THREE.GridHelper(30, 30, 0x38bdf8, 0x172554);
-      grid.position.y = 0.01;
-      grid.material.transparent = true;
-      grid.material.opacity = 0.34;
-      scene.add(grid);
-
-      // Build 7 Interactive 3D Parcels with Glowing Borders & Corner Coordinate Nodes
-      const nodeGeo = new THREE.SphereGeometry(0.13, 12, 12);
-      BOTTOM_3D_DEMO_PARCELS.forEach((p, idx) => {
-        const boxGeo = new THREE.BoxGeometry(p.w, p.h, p.d);
-        const mat = new THREE.MeshStandardMaterial({
-          color: p.color,
-          emissive: p.color,
-          emissiveIntensity: idx === 0 ? 0.45 : 0.22,
-          roughness: 0.28,
-          metalness: 0.5,
-          transparent: true,
-          opacity: idx === 0 ? 0.92 : 0.8
-        });
-        const mesh = new THREE.Mesh(boxGeo, mat);
-        mesh.position.set(p.x, p.h / 2 + 0.02, p.z);
-        mesh.userData = { parcel: p, baseY: p.h / 2 + 0.02, baseEmissive: idx === 0 ? 0.45 : 0.22, idx };
-
-        // Glowing Boundary Line
-        const edgeLines = new THREE.LineSegments(
-          new THREE.EdgesGeometry(boxGeo),
-          new THREE.LineBasicMaterial({ color: p.border })
-        );
-        mesh.add(edgeLines);
-
-        // 4 Corner Coordinate Dots
-        const hw = p.w / 2, hd = p.d / 2, hh = p.h / 2;
-        [[-hw, hh, -hd], [hw, hh, -hd], [hw, hh, hd], [-hw, hh, hd]].forEach(([cx, cy, cz]) => {
-          const dot = new THREE.Mesh(nodeGeo, new THREE.MeshBasicMaterial({ color: 0x67e8f9 }));
-          dot.position.set(cx, cy, cz);
-          mesh.add(dot);
-        });
-
-        scene.add(mesh);
-        bottom3DState.parcelMeshes.push(mesh);
-        if (idx === 0) bottom3DState.selectedMesh = mesh;
-      });
-
-      Object.assign(bottom3DState, { initialized: true, scene, camera, renderer });
-
-      // Pointer / Touch Controls + Raycast Hover & Click
-      const raycaster = new THREE.Raycaster();
-      const pointer = new THREE.Vector2();
-
-      const updatePointer = (clientX, clientY) => {
-        const rect = renderer.domElement.getBoundingClientRect();
-        pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
-        pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
-      };
-
-      renderer.domElement.addEventListener('mousedown', (e) => {
-        bottom3DState.isDragging = true;
-        bottom3DState.dragDist = 0;
-        bottom3DState.lastX = e.clientX;
-        bottom3DState.lastY = e.clientY;
-      });
-
-      window.addEventListener('mousemove', (e) => {
-        if (bottom3DState.isDragging) {
-          const dx = e.clientX - bottom3DState.lastX;
-          const dy = e.clientY - bottom3DState.lastY;
-          bottom3DState.dragDist += Math.hypot(dx, dy);
-          bottom3DState.lastX = e.clientX;
-          bottom3DState.lastY = e.clientY;
-          bottom3DState.ctrl.targetTheta -= dx * 0.0075;
-          bottom3DState.ctrl.targetPhi = Math.max(0.32, Math.min(1.36, bottom3DState.ctrl.targetPhi - dy * 0.0065));
-          return;
-        }
-        if (!bottom3DState.isVisible) return;
-        const rect = renderer.domElement.getBoundingClientRect();
-        if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) return;
-
-        updatePointer(e.clientX, e.clientY);
-        raycaster.setFromCamera(pointer, camera);
-        const hits = raycaster.intersectObjects(bottom3DState.parcelMeshes, false);
-        const nextHover = hits.length > 0 ? hits[0].object : null;
-
-        if (bottom3DState.hoveredMesh && bottom3DState.hoveredMesh !== nextHover && bottom3DState.hoveredMesh !== bottom3DState.selectedMesh) {
-          bottom3DState.hoveredMesh.material.emissiveIntensity = bottom3DState.hoveredMesh.userData.baseEmissive;
-        }
-        bottom3DState.hoveredMesh = nextHover;
-        if (nextHover) {
-          nextHover.material.emissiveIntensity = 0.72;
-          renderer.domElement.style.cursor = 'pointer';
-          const hoverBadge = document.getElementById('bottom3DHoverBadge');
-          if (hoverBadge) hoverBadge.textContent = `DEMO: ${nextHover.userData.parcel.cad} (${nextHover.userData.parcel.area})`;
-        } else {
-          renderer.domElement.style.cursor = 'grab';
-        }
-      });
-
-      window.addEventListener('mouseup', (e) => {
-        if (!bottom3DState.isDragging) return;
-        bottom3DState.isDragging = false;
-        if (bottom3DState.dragDist < 6) {
-          updatePointer(e.clientX, e.clientY);
-          raycaster.setFromCamera(pointer, camera);
-          const hits = raycaster.intersectObjects(bottom3DState.parcelMeshes, false);
-          if (hits.length > 0) openBottom3DParcelCard(hits[0].object);
-        }
-      });
-
-      // Touch Support
-      renderer.domElement.addEventListener('touchstart', (e) => {
-        if (e.touches.length === 1) {
-          bottom3DState.isDragging = true;
-          bottom3DState.dragDist = 0;
-          bottom3DState.lastX = e.touches[0].clientX;
-          bottom3DState.lastY = e.touches[0].clientY;
-        }
-      }, { passive: true });
-      renderer.domElement.addEventListener('touchmove', (e) => {
-        if (bottom3DState.isDragging && e.touches.length === 1) {
-          const dx = e.touches[0].clientX - bottom3DState.lastX;
-          const dy = e.touches[0].clientY - bottom3DState.lastY;
-          bottom3DState.dragDist += Math.hypot(dx, dy);
-          bottom3DState.lastX = e.touches[0].clientX;
-          bottom3DState.lastY = e.touches[0].clientY;
-          bottom3DState.ctrl.targetTheta -= dx * 0.0085;
-          bottom3DState.ctrl.targetPhi = Math.max(0.32, Math.min(1.36, bottom3DState.ctrl.targetPhi - dy * 0.0075));
-        }
-      }, { passive: true });
-      renderer.domElement.addEventListener('touchend', () => { bottom3DState.isDragging = false; });
-
-      renderer.domElement.addEventListener('wheel', (e) => {
-        e.preventDefault();
-        bottom3DState.ctrl.targetRadius = Math.max(8.5, Math.min(30, bottom3DState.ctrl.targetRadius + e.deltaY * 0.012));
-      }, { passive: false });
-
-      window.addEventListener('resize', () => {
-        if (!bottom3DState.initialized) return;
-        const nw = Math.max(1, host.clientWidth), nh = Math.max(1, host.clientHeight);
-        bottom3DState.camera.aspect = nw / nh;
-        bottom3DState.camera.updateProjectionMatrix();
-        bottom3DState.renderer.setSize(nw, nh);
-      }, { passive: true });
-
-      // Pause WebGL render loop when offscreen to protect device battery/GPU
-      const bannerEl = document.getElementById('geoHeroBanner');
-      if (bannerEl && 'IntersectionObserver' in window) {
-        const obs = new IntersectionObserver((entries) => {
-          bottom3DState.isVisible = entries[0]?.isIntersecting ?? true;
-        }, { threshold: 0.05 });
-        obs.observe(bannerEl);
-      }
-
-      function animateBottom3D(nowMs) {
-        requestAnimationFrame(animateBottom3D);
-        if (!bottom3DState.isVisible) return;
-        const t = (nowMs || 0) * 0.002;
-        const c = bottom3DState.ctrl;
-
-        if (bottom3DState.animating && !bottom3DState.isDragging) {
-          c.targetTheta += 0.0022;
-        }
-        c.theta += (c.targetTheta - c.theta) * 0.09;
-        c.phi += (c.targetPhi - c.phi) * 0.09;
-        c.radius += (c.targetRadius - c.radius) * 0.09;
-
-        bottom3DState.parcelMeshes.forEach((m, i) => {
-          const isSel = m === bottom3DState.selectedMesh;
-          const lift = bottom3DState.animating ? Math.sin(t + i * 0.9) * (isSel ? 0.14 : 0.05) : 0;
-          m.position.y = m.userData.baseY + (isSel ? 0.28 : 0) + lift;
-        });
-
-        camera.position.set(
-          c.radius * Math.sin(c.phi) * Math.sin(c.theta),
-          c.radius * Math.cos(c.phi),
-          c.radius * Math.sin(c.phi) * Math.cos(c.theta)
-        );
-        camera.lookAt(0, 0.35, 0);
-        renderer.render(scene, camera);
-      }
-      requestAnimationFrame(animateBottom3D);
-    }
-
-    function openBottom3DParcelCard(mesh) {
-      if (!mesh) return;
-      if (bottom3DState.selectedMesh && bottom3DState.selectedMesh !== mesh) {
-        bottom3DState.selectedMesh.material.emissiveIntensity = bottom3DState.selectedMesh.userData.baseEmissive;
-      }
-      bottom3DState.selectedMesh = mesh;
-      mesh.material.emissiveIntensity = 0.78;
-
-      const p = mesh.userData.parcel;
-      document.getElementById('b3dCardCad').textContent = p.cad;
-      document.getElementById('b3dCardAddr').textContent = p.addr;
-      document.getElementById('b3dCardArea').textContent = p.area;
-      document.getElementById('b3dCardSafety').textContent = p.safety;
-      document.getElementById('b3dCardCoords').textContent = p.coords;
-      const loadBtn = document.getElementById('b3dLoadToAnalyzerBtn');
-      if (loadBtn) {
-        loadBtn.onclick = () => {
-          window.selectPreset(p.preset);
-          document.getElementById('cadastralSearchSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        };
-      }
-      document.getElementById('bottom3DInfoCard')?.classList.remove('hidden');
-    }
-
-    window.closeBottom3DInfo = () => document.getElementById('bottom3DInfoCard')?.classList.add('hidden');
-
-    window.toggleBottom3DAnimation = () => {
-      bottom3DState.animating = !bottom3DState.animating;
-      const btn = document.getElementById('toggleBottom3DAnimBtn');
-      if (btn) btn.textContent = bottom3DState.animating ? '⏸ Анимация: Қосулы' : '▶ Анимация: Өшірулі';
-    };
-
-    window.zoomBottom3D = (delta) => {
-      bottom3DState.ctrl.targetRadius = Math.max(8.5, Math.min(30, bottom3DState.ctrl.targetRadius + delta));
-    };
-
-    window.resetBottom3DCamera = () => {
-      bottom3DState.ctrl.targetTheta = 0.62;
-      bottom3DState.ctrl.targetPhi = 0.94;
-      bottom3DState.ctrl.targetRadius = 18.5;
-    };
-
-    // =========================================================================
-    // 9. BOOT APPLICATION ON LOAD
-    // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
-      renderAuthHeaderState();
-      renderInspectionHistory();
-      initCinematicAnimation();
-      initVisuals();
-      initBottom3DCadastralMap();
-      renderApp(activeData);
-      renderChatMessages();
-      if (notifications.length === 0) {
-        addNotification({
-          title: 'GeoCheck AI 2.0 іске қосылды',
-          body: 'Google-мен кіру, ЕГКН (map.gov4c.kz) синхрондау, Digital Twin 3D, Құрылыс Симуляторы, AI Change Detection және Boundary Conflict AI дайын.',
-          level: 'info'
-        });
-      } else {
-        renderNotifications();
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        window.toggleHistory(false);
+        window.toggleNotificationCenter(false);
       }
     });
   </script>
 
-  <!-- FIREBASE AUTH (GOOGLE SIGN-IN) & FIRESTORE HISTORY BRIDGE -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import {
-      getAuth,
-      GoogleAuthProvider,
-      signInWithPopup,
-      onAuthStateChanged,
-      signOut
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import {
-      getFirestore,
-      collection,
-      addDoc,
-      onSnapshot
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-    (async () => {
-      try {
-        const defaultFirebaseConfig = {
-          apiKey: "AIzaSyB1cHHUwj9kXhNASYoOPmHi8Hh1GKfiWV8",
-          authDomain: "geochek-ai.firebaseapp.com",
-          projectId: "geochek-ai",
-          storageBucket: "geochek-ai.firebasestorage.app",
-          messagingSenderId: "578176998692",
-          appId: "1:578176998692:web:56cc8fa65ee0b29bc527b1"
+    window.applyCloudHistory = (cloudItems) => {
+      if (!Array.isArray(cloudItems) || cloudItems.length === 0) return;
+      const mergedMap = new Map();
+      [...cloudItems, ...inspectionHistory].forEach((raw) => {
+        if (!raw) return;
+        const cad = raw.cad || raw.cadastral_number || raw.cadastralNumber || '';
+        if (!cad) return;
+        const row = {
+          id: raw.id || ('cloud_' + Date.now()),
+          cad,
+          addr: raw.addr || raw.official_address || raw.address || raw.district || '',
+          district: raw.district || '',
+          area: Number(raw.area || 0.1),
+          score: Number(raw.score ?? raw.safety_index ?? 85),
+          risk: raw.risk || raw.risk_level || '',
+          price: raw.price || raw.predicted_price || '—',
+          userEmail: raw.userEmail || currentGoogleUser?.email || '',
+          createdAt: Number(raw.createdAt || raw.timestamp?.seconds * 1000 || raw.timestamp || 0),
+          time: raw.time || raw.date || ''
         };
+        const key = `${row.cad}_${row.createdAt || row.time}`;
+        if (!mergedMap.has(key)) mergedMap.set(key, row);
+      });
+      const sorted = Array.from(mergedMap.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      inspectionHistory = sorted.slice(0, 30);
+      localStorage.setItem('geocheck_history_v2', JSON.stringify(inspectionHistory));
+      renderInspectionHistory();
+    };
 
         const firebaseConfig = (typeof __firebase_config !== 'undefined' && __firebase_config)
           ? JSON.parse(__firebase_config)
@@ -4762,20 +2886,13 @@
                 userEmail: String(entry.userEmail || user.email || ''),
                 createdAt: Number(entry.createdAt || Date.now()),
                 time: String(entry.time || '')
-              });
-            } catch (e) {
-              console.warn('Cloud save skipped:', e?.message || e);
-            }
-          }
-        };
-
-        let unsubHistory = null;
+        let unsubHistoryList = [];
 
         onAuthStateChanged(auth, (user) => {
-          if (unsubHistory) {
-            unsubHistory();
-            unsubHistory = null;
-          }
+          unsubHistoryList.forEach((fn) => {
+            try { fn(); } catch (e) {}
+          });
+          unsubHistoryList = [];
 
           if (typeof window.onFirebaseAuthUpdated === 'function') {
             window.onFirebaseAuthUpdated(user && !user.isAnonymous ? user : null);
@@ -4783,20 +2900,27 @@
 
           if (!user || user.isAnonymous) return;
 
-          // Strict path & simple collection query without orderBy/limit
-          const colRef = collection(db, 'artifacts', appId, 'users', user.uid, 'inspections');
-          unsubHistory = onSnapshot(
-            colRef,
-            (snap) => {
-              const rows = snap.docs.map((docSnap) => ({ id: docSnap.id, ...docSnap.data() }));
-              if (typeof window.applyCloudHistory === 'function') {
-                window.applyCloudHistory(rows);
+          // Listen to both current and legacy Firestore history paths so previous inspections always appear
+          const historyPaths = [
+            collection(db, 'artifacts', appId, 'users', user.uid, 'inspections'),
+            collection(db, 'users', user.uid, 'inspections')
+          ];
+
+          historyPaths.forEach((colRef) => {
+            const unsub = onSnapshot(
+              colRef,
+              (snap) => {
+                const rows = snap.docs.map((docSnap) => ({ id: docSnap.id, ...docSnap.data() }));
+                if (rows.length > 0 && typeof window.applyCloudHistory === 'function') {
+                  window.applyCloudHistory(rows);
+                }
+              },
+              (err) => {
+                console.warn('Firestore history listener warning:', err?.message || err);
               }
-            },
-            (err) => {
-              console.warn('Firestore history listener warning:', err?.message || err);
-            }
-          );
+            );
+            unsubHistoryList.push(unsub);
+          });
         });
       } catch (initErr) {
         console.warn('Firebase bridge standby:', initErr?.message || initErr);
