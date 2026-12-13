@@ -238,6 +238,15 @@
           <input id="newScenAddr" type="text" placeholder="Алматы қ., Бостандық ауданы" class="w-full rounded-xl border border-slate-300 px-3 py-2 outline-none focus:border-indigo-600" />
         </div>
 
+        <div>
+          <label for="newScenPurpose" class="font-bold text-slate-700 block mb-1">Нысаналы мақсаты</label>
+          <select id="newScenPurpose" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 font-semibold text-slate-800 outline-none focus:bg-white focus:border-indigo-600">
+            <option value="ЖТҚ / ИЖС">ЖТҚ / ИЖС</option>
+            <option value="Көпқабатты ТК / Білім">Көпқабатты ТК / Білім</option>
+            <option value="Коммерциялық нысан">Коммерциялық нысан</option>
+          </select>
+        </div>
+
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label for="newScenLat" class="font-bold text-slate-700 block mb-1">Ендік (Lat)</label>
@@ -1771,91 +1780,248 @@
       return Math.round(sotka * d.ratePerSotka * riskFactor);
     }
 
-    // =========================================================================
-    // 3. CORE WORKSPACE UI, KPI, MORTGAGE & PRESETS
-    // =========================================================================
+    // Динамикалық 5 факторлы тәуекел мен қауіпсіздік пайызын есептеу (қатып қалған 86%/88% орнына)
+    function calculateDynamicRiskProfile({ cad, district, areaHa, lat, lng, purpose, hasDoc = false, isPinned = false }) {
+      const dInfo = ALMATY_DISTRICTS[district] || ALMATY_DISTRICTS["Алматы қ., Бостандық ауданы (20-313)"];
+      const cleanCad = (cad || "").trim();
+      const clamp = (v, min = 25, max = 98) => Math.max(min, Math.min(max, Math.round(v)));
+
+      // Алматыдағы сейсмикалық жарық сызығына дейінгі жуық қашықтық (км)
+      const faultDistKm = (() => {
+        const x1 = 76.81, y1 = 43.195, x2 = 76.98, y2 = 43.232;
+        const dx = x2 - x1, dy = y2 - y1;
+        const t = Math.max(0, Math.min(1, ((lng - x1) * dx + (lat - y1) * dy) / (dx * dx + dy * dy)));
+        const px = x1 + t * dx, py = y1 + t * dy;
+        return Math.hypot((lat - py) * 111.32, (lng - px) * 81.2);
+      })();
+
+      // Учаске координатасы мен нөміріне негізделген детерминистік ауытқу
+      const seedStr = `${cleanCad}|${lat.toFixed(4)}|${lng.toFixed(4)}`;
+      let hash = 0;
+      for (let i = 0; i < seedStr.length; i++) {
+        hash = ((hash << 5) - hash + seedStr.charCodeAt(i)) | 0;
+      }
+      const microVar = (Math.abs(hash) % 35) - 20; // -20 .. +14 аралығында кең әртүрлілік
+
+      const ragNotes = [];
+
+      // 1. Заңдық және кадастрлық сәйкестік
+      let scoreLegal = 76;
+      const validFormat = /^\d{2}-\d{3}-\d{3}-\d{3,4}$/.test(cleanCad);
+      const prefixMatches = cleanCad.startsWith(dInfo.prefix);
+      if (validFormat) {
+        scoreLegal += 8;
+      } else {
+        scoreLegal -= 22;
+        ragNotes.push({ type: "warn", text: `Кадастрлық нөмір (${cleanCad}) стандартты форматқа толық сәйкес емес.` });
+      }
+      if (prefixMatches) {
+        scoreLegal += 8;
+      } else {
+        scoreLegal -= 18;
+        ragNotes.push({ type: "warn", text: `Кадастр префиксі таңдалған аудан кодымен (${dInfo.prefix}) сәйкес келмейді — ауданды нақтылаңыз.` });
+      }
+      if (hasDoc) scoreLegal += 8;
+
+      // 2. Шекара және гео-орналасу
+      let scoreBoundary = 74 + microVar;
+      const inAlmatyBounds = lat >= 43.10 && lat <= 43.42 && lng >= 76.70 && lng <= 77.12;
+      if (inAlmatyBounds) {
+        scoreBoundary += 6;
+      } else {
+        scoreBoundary -= 28;
+        ragNotes.push({ type: "danger", text: "Координаталар Алматы қаласының әкімшілік шекарасынан тыс орналасқан." });
+      }
+      if (isPinned) scoreBoundary += 9;
+
+      // 3. ҚНжЕ нормативтері (жер ауданы, мақсаты, рельеф)
+      let scoreNorms = 84;
+      if (areaHa < 0.04) {
+        scoreNorms -= 24;
+        ragNotes.push({ type: "warn", text: `Жер ауданы өте шағын (${areaHa} га): ҚНжЕ бойынша ғимарат шегіністерін сақтау қиындауы мүмкін.` });
+      } else if (areaHa < 0.06) {
+        scoreNorms -= 12;
+      } else if (areaHa >= 0.12 && areaHa <= 0.6) {
+        scoreNorms += 7;
+      }
+      if (purpose === "Көпқабатты ТК / Білім" && areaHa < 0.2) {
+        scoreNorms -= 18;
+        ragNotes.push({ type: "warn", text: `«${purpose}» мақсаты үшін ${areaHa} га аудан жеткіліксіз болуы мүмкін (кемінде 0.20 га ұсынылады).` });
+      } else if (purpose === "Коммерциялық нысан" && areaHa < 0.08) {
+        scoreNorms -= 13;
+        ragNotes.push({ type: "info", text: `Коммерциялық нысан үшін автотұрақ пен кірме жол нормативін (${areaHa} га) АПЗ арқылы тексеріңіз.` });
+      }
+      if (dInfo.elev >= 900) {
+        scoreNorms -= 7;
+        ragNotes.push({ type: "info", text: `Тау бөктері аймағы (~${dInfo.elev} м): құрылыс алдында инженерлік-геологиялық зерттеу ұсынылады.` });
+      }
+
+      // 4. Экология (AQI) & Сейсмикалық аймақ
+      let scoreEcoSeismic = 102 - Math.round(dInfo.aqi * 0.72);
+      if (faultDistKm < 0.9) {
+        scoreEcoSeismic -= 22;
+        ragNotes.push({ type: "danger", text: `Сейсмикалық жарық сызығына жақын (~${faultDistKm.toFixed(1)} км): күшейтілген сейсмотөзімді жоба талап етіледі.` });
+      } else if (faultDistKm < 2.0) {
+        scoreEcoSeismic -= 9;
+        ragNotes.push({ type: "info", text: `Сейсмикалық белсенді аймаққа қашықтық: ~${faultDistKm.toFixed(1)} км (9 балдық норматив).` });
+      }
+      if (dInfo.aqi >= 60) {
+        ragNotes.push({ type: "warn", text: `Ауданның орташа ауа сапасы индексі жоғарылау (AQI: ${dInfo.aqiText}).` });
+      }
+
+      // 5. Құжат және дереккөз толықтығы
+      let scoreDoc = 68 + (hasDoc ? 20 : 0) + (isPinned ? 10 : 0) + (validFormat && prefixMatches ? 5 : -10);
+
+      const radar = [
+        clamp(scoreLegal, 25, 98),
+        clamp(scoreBoundary, 25, 98),
+        clamp(scoreNorms, 25, 98),
+        clamp(scoreEcoSeismic, 25, 98),
+        clamp(scoreDoc, 25, 98)
+      ];
+
+      const safety = clamp(
+        radar[0] * 0.24 + radar[1] * 0.24 + radar[2] * 0.18 + radar[3] * 0.20 + radar[4] * 0.14,
+        34,
+        97
+      );
+
+      // Алдын ала гео-бағалау бойынша қызыл сызық тәуекелі
+      let redLineMeters = 0;
+      if (radar[1] < 58) {
+        redLineMeters = Number((1.5 + (Math.abs(hash) % 28) / 10).toFixed(1));
+        ragNotes.push({ type: "danger", text: `Алдын ала гео-талдау: жол жиегі немесе қызыл сызықпен ~${redLineMeters} м қиылысу қаупі бар — ЕГКН-де тексеріңіз.` });
+      } else if (radar[1] < 70) {
+        redLineMeters = Number((0.4 + (Math.abs(hash) % 9) / 10).toFixed(1));
+        ragNotes.push({ type: "warn", text: `Алдын ала гео-талдау: шекара маңында ~${redLineMeters} м қызыл сызық шектеуі болуы мүмкін.` });
+      }
+
+      const riskLabel = safety >= 80 ? "Қауіпсіз" : safety >= 62 ? "Орташа тәуекел" : "Жоғары қауіп";
+      const geoShort = redLineMeters > 0
+        ? `Тәуекел (~${redLineMeters} м)`
+        : isPinned
+        ? "Таза (Бекітілген)"
+        : "Таза (Алдын ала)";
+      const geoSub = redLineMeters > 0
+        ? "Қызыл сызық / шекараны нақтылаңыз"
+        : `AQI ${dInfo.aqi} · Сейсмика ~${faultDistKm.toFixed(1)} км`;
+
+      if (ragNotes.length === 0) {
+        ragNotes.push({ type: "ok", text: `Кадастр форматы (${cleanCad}), аудан (${district}) және жер көлемі (${areaHa} га) базалық нормативтерге сәйкес.` });
+      }
+      if (!hasDoc) {
+        ragNotes.push({ type: "info", text: "Мемлекеттік акт (PDF/JPG) жүктелмегендіктен құжат балы төмендетілді — дәлірек нәтиже үшін құжат тіркеңіз." });
+      }
+
+      return { safety, riskLabel, geoShort, geoSub, redLineMeters, radar, ragNotes };
+    }
+
     window.validateCadastralLive = (val) => {
+      const statusEl = document.getElementById("cadFormatStatus");
+      if (!statusEl) return;
       const ok = /^\d{2}-\d{3}-\d{3}-\d{3,4}$/.test((val || "").trim());
-      const st = document.getElementById("cadFormatStatus");
-      if (!st) return;
-      st.textContent = ok ? "✓ Формат дұрыс" : "Мыс: 20-313-036-468";
-      st.className = ok ? "text-[10px] font-bold text-emerald-600" : "text-[10px] font-bold text-amber-600";
+      statusEl.textContent = ok ? "✓ Формат дұрыс" : "⚠️ 20-XXX-XXX-XXX форматы";
+      statusEl.className = ok ? "text-[10px] font-bold text-emerald-600" : "text-[10px] font-bold text-amber-600";
     };
 
     function renderActiveParcelUI() {
       const p = activeParcel;
       const dInfo = ALMATY_DISTRICTS[p.district] || ALMATY_DISTRICTS["Алматы қ., Бостандық ауданы (20-313)"];
 
-      document.getElementById("cadastralInput").value = p.cad;
-      document.getElementById("districtSelect").value = p.district;
-      document.getElementById("areaInput").value = p.areaHa;
-      document.getElementById("purposeSelect").value = p.purpose;
+      const cadInp = document.getElementById("cadastralInput");
+      if (cadInp) cadInp.value = p.cad;
       window.validateCadastralLive(p.cad);
 
-      // EGKN Passport
-      document.getElementById("sourceTrustBadge").textContent = p.trustText;
-      document.getElementById("sourceTrustBadge").className = p.verified
-        ? "px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold"
-        : "px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold";
-      document.getElementById("egknAddress").textContent = p.address;
-      document.getElementById("egknCategory").textContent = p.category;
-      document.getElementById("egknOwnerType").textContent = p.ownerType;
-      document.getElementById("egknPurpose").textContent = p.egknPurpose;
-      document.getElementById("egknCoordSource").textContent = `WGS84: ${p.lat.toFixed(6)}, ${p.lng.toFixed(6)}`;
+      const distSel = document.getElementById("districtSelect");
+      if (distSel && Array.from(distSel.options).some((o) => o.value === p.district)) {
+        distSel.value = p.district;
+      }
+      const areaInp = document.getElementById("areaInput");
+      if (areaInp) areaInp.value = p.areaHa;
 
-      // KPIs
-      currentMlPrice = computeMlPrice(p.district, p.areaHa, p.safety);
-      const perSotka = currentMlPrice / Math.max(p.areaHa * 100, 1);
+      const purpSel = document.getElementById("purposeSelect");
+      if (purpSel && Array.from(purpSel.options).some((o) => o.value === p.purpose)) {
+        purpSel.value = p.purpose;
+      }
 
+      const trustBadge = document.getElementById("sourceTrustBadge");
+      if (trustBadge) {
+        trustBadge.textContent = p.trustText || (p.verified ? "✓ Расталған дерек (WGS84)" : "Алдын ала AI есеп");
+        trustBadge.className = p.verified
+          ? "px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold"
+          : "px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold";
+      }
+
+      const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+      setTxt("egknAddress", p.address);
+      setTxt("egknCategory", p.category);
+      setTxt("egknOwnerType", p.ownerType);
+      setTxt("egknPurpose", p.egknPurpose);
+      setTxt("egknCoordSource", `WGS84: ${p.lat.toFixed(6)}, ${p.lng.toFixed(6)}`);
+
+      // KPI 1: Safety score & circular gauge
+      setTxt("safetyScoreText", `${p.safety}%`);
       const circle = document.getElementById("safetyGaugeCircle");
-      const color = p.safety >= 80 ? "#10b981" : p.safety >= 60 ? "#f59e0b" : "#e11d48";
-      circle.setAttribute("stroke", color);
-      circle.setAttribute("stroke-dasharray", `${p.safety} 100`);
-      document.getElementById("safetyScoreText").textContent = `${p.safety}%`;
+      const riskBadge = document.getElementById("riskBadgeText");
+      if (circle) {
+        circle.setAttribute("stroke-dasharray", `${p.safety} 100`);
+        circle.setAttribute("stroke", p.safety >= 80 ? "#10b981" : p.safety >= 62 ? "#f59e0b" : "#e11d48");
+      }
+      if (riskBadge) {
+        riskBadge.textContent = p.riskLabel;
+        riskBadge.className = p.safety >= 80
+          ? "inline-block mt-0.5 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold"
+          : p.safety >= 62
+          ? "inline-block mt-0.5 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold"
+          : "inline-block mt-0.5 px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-extrabold";
+      }
 
-      const badge = document.getElementById("riskBadgeText");
-      badge.textContent = p.riskLabel;
-      badge.className = p.safety >= 80
-        ? "inline-block mt-0.5 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold"
-        : p.safety >= 60
-        ? "inline-block mt-0.5 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold"
-        : "inline-block mt-0.5 px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-extrabold";
-
-      document.getElementById("mlPriceText").textContent = formatKzt(currentMlPrice);
-      document.getElementById("mlPricePerSotka").textContent = `~${formatKzt(perSotka)} / сотық`;
-      document.getElementById("kpiAreaHa").textContent = `${p.areaHa.toFixed(2)} га`;
-      document.getElementById("kpiAreaSotka").textContent = `${(p.areaHa * 100).toFixed(1)} сотық (${Math.round(p.areaHa * 10000).toLocaleString("ru-RU")} м²)`;
-      document.getElementById("kpiGeoShort").textContent = p.geoShort;
-      document.getElementById("kpiGeoShort").className = p.redLineMeters > 0
-        ? "text-sm font-extrabold text-rose-700 block mt-1"
-        : "text-sm font-extrabold text-emerald-700 block mt-1";
-      document.getElementById("kpiGeoSub").textContent = p.geoSub;
-
-      document.getElementById("aqiBadgeVal").textContent = dInfo.aqiText;
-      document.getElementById("mapCoordChip").textContent = `${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}`;
-      document.getElementById("pinnedCountBadge").textContent = `Бекітілген нүктелер: ${Object.keys(customPinnedPoints).length}`;
-
-      // RAG notes
-      const ragList = document.getElementById("ragReportList");
-      ragList.innerHTML = p.ragNotes.map((n) => {
-        const cls = n.type === "ok"
-          ? "bg-emerald-50 border-emerald-200 text-emerald-900"
-          : n.type === "danger"
-          ? "bg-rose-50 border-rose-200 text-rose-900"
-          : n.type === "warn"
-          ? "bg-amber-50 border-amber-200 text-amber-900"
-          : "bg-indigo-50 border-indigo-200 text-indigo-900";
-        const icon = n.type === "ok" ? "✅" : n.type === "danger" ? "⛔" : n.type === "warn" ? "⚠️" : "ℹ️";
-        return `<div class="p-3 rounded-2xl border ${cls} flex items-start gap-2"><span>${icon}</span><span>${n.text}</span></div>`;
-      }).join("");
-
+      // KPI 2: ML Market Price & Mortgage
+      currentMlPrice = computeMlPrice(p.district, p.areaHa, p.safety);
+      const sotka = Math.max(p.areaHa * 100, 0.1);
+      setTxt("mlPriceText", formatKzt(currentMlPrice));
+      setTxt("mlPricePerSotka", `~${formatKzt(currentMlPrice / sotka)} / сотық`);
       window.recalculateLoan();
+
+      // KPI 3: Area
+      setTxt("kpiAreaHa", `${p.areaHa.toFixed(2)} га`);
+      setTxt("kpiAreaSotka", `${(p.areaHa * 100).toFixed(1)} сотық (${Math.round(p.areaHa * 10000).toLocaleString("ru-RU")} м²)`);
+
+      // KPI 4: Architecture / Red line
+      const geoShortEl = document.getElementById("kpiGeoShort");
+      if (geoShortEl) {
+        geoShortEl.textContent = p.geoShort;
+        geoShortEl.className = p.redLineMeters > 0
+          ? "text-sm font-extrabold text-rose-600 block mt-1"
+          : "text-sm font-extrabold text-emerald-700 block mt-1";
+      }
+      setTxt("kpiGeoSub", p.geoSub);
+
+      // Map chips & AQI
+      setTxt("aqiBadgeVal", dInfo.aqiText);
+      setTxt("mapCoordChip", `${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}`);
+      setTxt("pinnedCountBadge", `Бекітілген нүктелер: ${Object.keys(customPinnedPoints).length}`);
+
+      // RAG Conclusion list
+      const ragBox = document.getElementById("ragReportList");
+      if (ragBox) {
+        const styles = {
+          ok: { cls: "bg-emerald-50 border-emerald-200 text-emerald-950", icon: "✅" },
+          warn: { cls: "bg-amber-50 border-amber-200 text-amber-950", icon: "⚠️" },
+          danger: { cls: "bg-rose-50 border-rose-200 text-rose-950", icon: "🚨" },
+          info: { cls: "bg-indigo-50/70 border-indigo-200 text-slate-800", icon: "ℹ️" }
+        };
+        ragBox.innerHTML = (p.ragNotes || []).map((n) => {
+          const st = styles[n.type] || styles.info;
+          return `<div class="p-3 rounded-2xl border ${st.cls} flex items-start gap-2 leading-relaxed"><span>${st.icon}</span><span>${n.text}</span></div>`;
+        }).join("");
+      }
+
       updateGisMap();
-      updateAnalyticsCharts();
-      renderLegalHistory();
+      if (activeTab === "analytics") updateAnalyticsCharts();
       if (activeTab === "digitalTwin") syncDigitalTwinToParcel();
       if (activeTab === "simulator") syncSimulatorToParcel();
-      if (activeTab === "changeDetection") renderChangeDetectionCanvases();
+      if (activeTab === "legalHistory") renderLegalHistory();
     }
 
     window.selectPreset = (key) => {
@@ -1899,35 +2065,42 @@
       const pinned = customPinnedPoints[cad];
       const dInfo = ALMATY_DISTRICTS[district] || ALMATY_DISTRICTS["Алматы қ., Бостандық ауданы (20-313)"];
 
-      if (matched) {
+      if (matched && !matched.id.startsWith("user_")) {
         activeParcel = { ...matched, district, areaHa, purpose };
       } else {
+        const lat = pinned ? pinned.lat : (matched ? matched.lat : dInfo.lat);
+        const lng = pinned ? pinned.lng : (matched ? matched.lng : dInfo.lng);
+        const calc = calculateDynamicRiskProfile({
+          cad,
+          district,
+          areaHa,
+          lat,
+          lng,
+          purpose,
+          hasDoc: Boolean(uploadedDocName),
+          isPinned: Boolean(pinned || matched?.verified)
+        });
         activeParcel = {
-          id: "custom_" + Date.now(),
+          id: matched?.id || "custom_" + Date.now(),
           cad,
           district,
           areaHa,
           purpose,
-          address: pinned?.address || `${district} (Пайдаланушы енгізген)`,
+          address: pinned?.address || matched?.address || `${district} (Пайдаланушы енгізген)`,
           category: "Елді мекендер жері",
           ownerType: "Жеке меншік",
           egknPurpose: purpose,
-          lat: pinned ? pinned.lat : dInfo.lat,
-          lng: pinned ? pinned.lng : dInfo.lng,
-          safety: 86,
-          riskLabel: "Тексерілді",
-          geoShort: pinned ? "Қолмен бекітілген" : "Алдын ала талдау",
-          geoSub: uploadedDocName ? `Құжат: ${uploadedDocName}` : "ЕГКН арқылы нақтылаңыз",
-          redLineMeters: 0,
-          verified: !!pinned,
-          trustText: pinned ? "📌 Қолмен бекітілген (WGS84)" : "Алдын ала бағалау",
-          radar: [86, 84, 88, 85, 87],
-          ragNotes: [
-            { type: "ok", text: `Кадастрлық нөмір (${cad}) форматы дұрыс. Аудан: ${district}.` },
-            uploadedDocName
-              ? { type: "ok", text: `Жүктелген құжат (${uploadedDocName}) метадеректері тексерілді.` }
-              : { type: "info", text: "Дәлірек сараптама үшін Мемлекеттік акт (PDF/JPG) жүктеңіз немесе ЕГКН (map.gov4c.kz) арқылы нүктені бекітіңіз." }
-          ]
+          lat,
+          lng,
+          safety: calc.safety,
+          riskLabel: calc.riskLabel,
+          geoShort: calc.geoShort,
+          geoSub: uploadedDocName ? `Құжат: ${uploadedDocName}` : calc.geoSub,
+          redLineMeters: calc.redLineMeters,
+          verified: Boolean(pinned),
+          trustText: pinned ? "📌 Қолмен бекітілген (WGS84)" : "Алдын ала AI есеп",
+          radar: calc.radar,
+          ragNotes: calc.ragNotes
         };
       }
 
@@ -1968,10 +2141,13 @@
       document.getElementById("newScenDistrict").value = districtName;
       const randBlock = String(Math.floor(100 + Math.random() * 899));
       const randLot = String(Math.floor(100 + Math.random() * 899));
+      // Әр жаңа нүкте аудан ішінде әртүрлі орынға түсуі үшін шағын гео-ауытқу
+      const jitterLat = (Math.random() - 0.5) * 0.014;
+      const jitterLng = (Math.random() - 0.5) * 0.018;
       document.getElementById("newScenCad").value = `${info.prefix}-${randBlock}-${randLot}`;
       document.getElementById("newScenAddr").value = districtName.replace(/\s*\([^)]*\)/, "");
-      document.getElementById("newScenLat").value = info.lat.toFixed(6);
-      document.getElementById("newScenLng").value = info.lng.toFixed(6);
+      document.getElementById("newScenLat").value = (info.lat + jitterLat).toFixed(6);
+      document.getElementById("newScenLng").value = (info.lng + jitterLng).toFixed(6);
     };
 
     window.submitNewScenario = () => {
@@ -1979,8 +2155,20 @@
       const cad = document.getElementById("newScenCad").value.trim() || "20-313-120-455";
       const areaHa = Math.max(0.01, parseFloat(document.getElementById("newScenArea").value) || 0.1);
       const addr = document.getElementById("newScenAddr").value.trim() || district;
+      const purpose = document.getElementById("newScenPurpose")?.value || "ЖТҚ / ИЖС";
       const lat = parseFloat(document.getElementById("newScenLat").value) || 43.2165;
       const lng = parseFloat(document.getElementById("newScenLng").value) || 76.9145;
+
+      const calc = calculateDynamicRiskProfile({
+        cad,
+        district,
+        areaHa,
+        lat,
+        lng,
+        purpose,
+        hasDoc: Boolean(uploadedDocName),
+        isPinned: false
+      });
 
       const key = "user_" + Date.now();
       PARCEL_PRESETS[key] = {
@@ -1988,29 +2176,29 @@
         cad,
         district,
         areaHa,
-        purpose: "ЖТҚ / ИЖС",
+        purpose,
         address: addr,
         category: "Елді мекендер жері",
         ownerType: "Жеке меншік",
-        egknPurpose: "Жеке тұрғын үй құрылысы",
+        egknPurpose: purpose,
         lat,
         lng,
-        safety: 88,
-        riskLabel: "Қауіпсіз",
-        geoShort: "Жаңа нүкте (WGS84)",
-        geoSub: "Пайдаланушы енгізген",
-        redLineMeters: 0,
-        verified: true,
-        trustText: "📌 Жаңа нүкте (WGS84)",
-        radar: [88, 86, 89, 87, 90],
-        ragNotes: [{ type: "ok", text: `Жаңа учаске (${cad}, ${addr}) сәтті қосылды.` }]
+        safety: calc.safety,
+        riskLabel: calc.riskLabel,
+        geoShort: calc.geoShort,
+        geoSub: calc.geoSub,
+        redLineMeters: calc.redLineMeters,
+        verified: false,
+        trustText: "📍 Жаңа нүкте (Алдын ала AI)",
+        radar: calc.radar,
+        ragNotes: calc.ragNotes
       };
       activeParcel = { ...PARCEL_PRESETS[key] };
       populateCompareSelects();
       renderConflictCheckboxes();
       renderActiveParcelUI();
       window.closeAddScenario();
-      showToast(`Жаңа нүкте қосылды: ${cad}`, "success");
+      showToast(`Жаңа нүкте қосылды: ${cad} (${calc.safety}% — ${calc.riskLabel})`, "success");
     };
 
     // =========================================================================
