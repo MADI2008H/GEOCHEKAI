@@ -27,6 +27,9 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
   <style>
+    html, body {
+      overflow-x: hidden;
+    }
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background-color: #f1f5f9;
@@ -120,15 +123,20 @@
       box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.45), 0 4px 14px rgba(2, 6, 23, 0.8);
     }
     #gisMap {
-      height: 380px;
+      height: 360px;
       width: 100%;
       z-index: 10;
     }
     #conflictMap {
-      height: 340px;
+      height: 320px;
       width: 100%;
       z-index: 10;
     }
+    @media (max-width: 640px) {
+      #gisMap { height: 280px; }
+      #conflictMap { height: 260px; }
+    }
+    [onclick="openApiKeyModal()"] { display: none !important; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-indigo-600 selection:text-white overflow-hidden">
@@ -180,11 +188,11 @@
   </div>
 
   <!-- TOAST NOTIFICATION CONTAINER -->
-  <div id="toastContainer" class="fixed bottom-5 left-5 z-[240] flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+  <div id="toastContainer" class="fixed bottom-5 left-4 right-4 sm:right-auto z-[240] flex flex-col gap-2 max-w-sm pointer-events-none"></div>
 
   <!-- ADD NEW SCENARIO MODAL (+ Жаңа нүкте — Алматының 8 ауданымен) -->
-  <div id="addScenarioModal" class="hidden fixed inset-0 z-[120] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+  <div id="addScenarioModal" class="hidden fixed inset-0 z-[120] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4 my-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
           <h3 class="text-base font-extrabold text-slate-900">📍 Жаңа учаске нүктесін қосу</h3>
@@ -199,12 +207,12 @@
           <div class="flex flex-wrap gap-1.5">
             <button type="button" onclick="onNewScenarioDistrictChange('Алматы қ., Бостандық ауданы (20-313)')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold transition">Бостандық</button>
             <button type="button" onclick="onNewScenarioDistrictChange('Алматы қ., Медеу ауданы (20-315)')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold transition">Медеу</button>
-            <button type="button" onclick="onNewScenarioDistrictChange('Алматы қ., Наурызбай ауданы (20-318)')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold transition">Наурызбай</button>
-            <button type="button" onclick="onNewScenarioDistrictChange('Алматы қ., Алатау ауданы (20-317)')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold transition">Алатау</button>
+            <button type="button" onclick="onNewScenarioDistrictChange('Алматы қ., Наурызбай ауданы (20-322)')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold transition">Наурызбай</button>
+            <button type="button" onclick="onNewScenarioDistrictChange('Алматы қ., Алатау ауданы (20-321)')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold transition">Алатау</button>
             <button type="button" onclick="onNewScenarioDistrictChange('Алматы қ., Алмалы ауданы (20-311)')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold transition">Алмалы</button>
             <button type="button" onclick="onNewScenarioDistrictChange('Алматы қ., Әуезов ауданы (20-312)')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold transition">Әуезов</button>
             <button type="button" onclick="onNewScenarioDistrictChange('Алматы қ., Жетісу ауданы (20-314)')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold transition">Жетісу</button>
-            <button type="button" onclick="onNewScenarioDistrictChange('Алматы қ., Түрксіб ауданы (20-316)')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold transition">Түрксіб</button>
+            <button type="button" onclick="onNewScenarioDistrictChange('Алматы қ., Түрксіб ауданы (20-317)')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold transition">Түрксіб</button>
           </div>
         </div>
 
@@ -213,12 +221,12 @@
           <select id="newScenDistrict" onchange="onNewScenarioDistrictChange(this.value)" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 font-semibold text-slate-800 outline-none focus:bg-white focus:border-indigo-600">
             <option value="Алматы қ., Бостандық ауданы (20-313)">Алматы қ., Бостандық ауданы (20-313)</option>
             <option value="Алматы қ., Медеу ауданы (20-315)">Алматы қ., Медеу ауданы (20-315)</option>
-            <option value="Алматы қ., Наурызбай ауданы (20-318)">Алматы қ., Наурызбай ауданы (20-318)</option>
-            <option value="Алматы қ., Алатау ауданы (20-317)">Алматы қ., Алатау ауданы (20-317)</option>
+            <option value="Алматы қ., Наурызбай ауданы (20-322)">Алматы қ., Наурызбай ауданы (20-322)</option>
+            <option value="Алматы қ., Алатау ауданы (20-321)">Алматы қ., Алатау ауданы (20-321)</option>
             <option value="Алматы қ., Алмалы ауданы (20-311)">Алматы қ., Алмалы ауданы (20-311)</option>
             <option value="Алматы қ., Әуезов ауданы (20-312)">Алматы қ., Әуезов ауданы (20-312)</option>
             <option value="Алматы қ., Жетісу ауданы (20-314)">Алматы қ., Жетісу ауданы (20-314)</option>
-            <option value="Алматы қ., Түрксіб ауданы (20-316)">Алматы қ., Түрксіб ауданы (20-316)</option>
+            <option value="Алматы қ., Түрксіб ауданы (20-317)">Алматы қ., Түрксіб ауданы (20-317)</option>
           </select>
         </div>
 
@@ -229,7 +237,7 @@
           </div>
           <div>
             <label for="newScenArea" class="font-bold text-slate-700 block mb-1">Жер ауданы (га)</label>
-            <input id="newScenArea" type="number" step="0.01" value="0.10" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono font-bold outline-none focus:border-indigo-600" />
+            <input id="newScenArea" type="number" step="0.01" min="0.01" value="0.10" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono font-bold outline-none focus:border-indigo-600" />
           </div>
         </div>
 
@@ -241,7 +249,7 @@
         <div>
           <label for="newScenPurpose" class="font-bold text-slate-700 block mb-1">Нысаналы мақсаты</label>
           <select id="newScenPurpose" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 font-semibold text-slate-800 outline-none focus:bg-white focus:border-indigo-600">
-            <option value="ЖТҚ / ИЖС">ЖТҚ / ИЖС</option>
+            <option value="ЖТҚ">ЖТҚ</option>
             <option value="Көпқабатты ТК / Білім">Көпқабатты ТК / Білім</option>
             <option value="Коммерциялық нысан">Коммерциялық нысан</option>
           </select>
@@ -250,11 +258,11 @@
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label for="newScenLat" class="font-bold text-slate-700 block mb-1">Ендік (Lat)</label>
-            <input id="newScenLat" type="number" step="0.000001" value="43.216500" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono outline-none focus:border-indigo-600" />
+            <input id="newScenLat" type="number" step="0.000001" value="43.204795" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono outline-none focus:border-indigo-600" />
           </div>
           <div>
             <label for="newScenLng" class="font-bold text-slate-700 block mb-1">Бойлық (Lng)</label>
-            <input id="newScenLng" type="number" step="0.000001" value="76.914500" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono outline-none focus:border-indigo-600" />
+            <input id="newScenLng" type="number" step="0.000001" value="76.874352" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono outline-none focus:border-indigo-600" />
           </div>
         </div>
       </div>
@@ -276,11 +284,11 @@
         <button type="button" onclick="closeContractModal()" class="text-slate-400 hover:text-white p-1">✕</button>
       </div>
       <div id="contractBodyContent" class="flex-1 overflow-y-auto p-5 space-y-4 text-xs"></div>
-      <div class="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+      <div class="p-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
         <span class="text-[11px] text-slate-500">ҚР Азаматтық кодексінің 390-бабы негізінде</span>
         <div class="flex gap-2">
-          <button type="button" onclick="closeContractModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-bold text-slate-600">Жабу</button>
-          <button type="button" onclick="downloadContractPDF()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold">Шартты PDF жүктеу ↓</button>
+          <button type="button" onclick="closeContractModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-bold text-slate-600 text-xs">Жабу</button>
+          <button type="button" onclick="downloadContractPDF()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs">Шартты PDF жүктеу ↓</button>
         </div>
       </div>
     </div>
@@ -294,9 +302,9 @@
         <button type="button" onclick="closeApiKeyModal()" class="text-slate-400 hover:text-slate-700 p-1">✕</button>
       </div>
       <p class="text-xs text-slate-600 leading-relaxed">
-        Кілт тек сіздің браузеріңізде (<code>sessionStorage</code>) сақталады. Кілт енгізілмесе де, жүйе кіріктірілген <b>Local RAG</b> режимінде жұмыс істей береді.
+        Кілт серверде қорғалған түрде сақталады. Сервер уақытша қолжетімсіз болса, жүйе кіріктірілген <b>Local RAG</b> режимінде жұмыс істей береді.
       </p>
-      <input id="geminiApiKeyInput" type="password" placeholder="AIzaSy..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs font-mono outline-none focus:border-indigo-600" />
+      <input id="geminiApiKeyInput" type="password" placeholder="API кілт серверде орнатылған" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs font-mono outline-none focus:border-indigo-600" />
       <div class="flex justify-between items-center pt-2">
         <button type="button" onclick="clearGeminiApiKey()" class="text-xs font-bold text-rose-600 hover:underline">Кілтті өшіру</button>
         <div class="flex gap-2">
@@ -310,8 +318,8 @@
   <!-- HISTORY SIDEBAR BACKDROP -->
   <div id="historyBackdrop" onclick="toggleHistory(false)" class="hidden fixed inset-0 z-[85] bg-slate-950/50 backdrop-blur-[2px] transition-opacity"></div>
 
-  <!-- HISTORY SIDEBAR (SINGLE CLEAN INSTANCE) -->
-  <div id="historySidebar" class="fixed inset-y-0 right-0 z-[90] w-80 sm:w-96 bg-white shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col border-l border-slate-200">
+  <!-- HISTORY SIDEBAR -->
+  <div id="historySidebar" class="fixed inset-y-0 right-0 z-[90] w-80 sm:w-96 max-w-[92vw] bg-white shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col border-l border-slate-200">
     <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
       <div>
         <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
@@ -326,17 +334,17 @@
       </div>
     </div>
     <div id="historyList" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/50">
-      <div class="text-center text-xs text-slate-500 mt-4">Сақталған тексерулер жүктелуде...</div>
+      <div class="text-center text-xs text-slate-500 mt-4">Тексеру тарихын көру үшін аккаунтқа кіріңіз.</div>
     </div>
   </div>
 
   <!-- SMART NOTIFICATION CENTER DRAWER -->
-  <div id="notificationDrawer" class="fixed inset-y-0 right-0 z-[95] w-80 sm:w-96 bg-slate-950 text-white shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col border-l border-cyan-500/25">
+  <div id="notificationDrawer" class="fixed inset-y-0 right-0 z-[95] w-80 sm:w-96 max-w-[92vw] bg-slate-950 text-white shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col border-l border-cyan-500/25">
     <div class="p-4 border-b border-white/10 bg-slate-900/90 flex items-center justify-between gap-2">
       <div>
         <h2 class="text-sm font-extrabold text-white flex items-center gap-2">
           <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
-          Smart Notification Center
+          Хабарлама орталығы
         </h2>
         <p id="notifSubtitle" class="text-[10px] text-slate-400 mt-0.5">Оқылмаған хабарламалар: 0</p>
       </div>
@@ -356,23 +364,23 @@
   </div>
 
   <!-- AI REPORT GENERATOR 2.0 MODAL -->
-  <div id="reportGeneratorModal" class="hidden fixed inset-0 z-[115] bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+  <div id="reportGeneratorModal" class="hidden fixed inset-0 z-[115] bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[92vh] overflow-hidden shadow-2xl border border-slate-200 flex flex-col">
       <div class="p-4 sm:p-5 bg-slate-950 text-white flex items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center font-extrabold text-sm">PDF</div>
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center font-extrabold text-sm shrink-0">PDF</div>
           <div>
             <h3 class="text-sm sm:text-base font-extrabold">AI Report Generator 2.0 — Кәсіби техникалық есеп</h3>
-            <p id="reportModalSub" class="text-[11px] text-slate-400">13 бөлімді толық PDF сараптама (Қазақ тілінде)</p>
+            <p id="reportModalSub" class="text-[11px] text-slate-400">Толық құрылымдалған PDF сараптама (Қазақ тілінде, UTF-8)</p>
           </div>
         </div>
         <button type="button" onclick="closeReportGeneratorModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-white/10">✕</button>
       </div>
 
-      <div id="reportPreviewContainer" class="flex-1 overflow-y-auto p-5 bg-slate-100 space-y-4"></div>
+      <div id="reportPreviewContainer" class="flex-1 overflow-y-auto p-4 sm:p-5 bg-slate-100 space-y-4"></div>
 
       <div class="p-4 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
-        <span class="text-[11px] text-slate-500 font-medium">✓ Қазақша әріптер (UTF-8), 3D визуализация, координаттар және AI қорытынды кіреді</span>
+        <span class="text-[11px] text-slate-500 font-medium">✓ Қазақша әріптер (UTF-8), WGS84 бұрыштары, 3D визуализация және AI қорытынды кіреді</span>
         <div class="flex items-center gap-2">
           <button type="button" onclick="closeReportGeneratorModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-600 hover:bg-slate-50">Жабу</button>
           <button id="downloadProPdfBtn" type="button" onclick="generateProReportPDF()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 text-xs font-extrabold shadow-lg shadow-emerald-500/20 transition flex items-center gap-1.5">
@@ -385,9 +393,9 @@
 
   <!-- TOP NAVIGATION BAR -->
   <header class="sticky top-0 z-50 bg-slate-950/95 backdrop-blur-md text-white border-b border-white/10 shadow-lg">
-    <div class="max-w-[1440px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 via-cyan-500 to-indigo-600 flex items-center justify-center text-slate-950 font-extrabold text-sm shadow-md">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 via-cyan-500 to-indigo-600 flex items-center justify-center text-slate-950 font-extrabold text-sm shadow-md shrink-0">
           GC
         </div>
         <div>
@@ -399,8 +407,8 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2 flex-wrap">
-        <button id="googleSignInBtn" type="button" onclick="loginWithGoogle()" class="px-3.5 py-1.5 rounded-full bg-white hover:bg-slate-100 text-slate-900 border border-white/20 text-[11px] font-extrabold flex items-center gap-2 shadow-sm transition">
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <button id="googleSignInBtn" type="button" onclick="loginWithGoogle()" class="px-3 py-1.5 rounded-full bg-white hover:bg-slate-100 text-slate-900 border border-white/20 text-[11px] font-extrabold flex items-center gap-2 shadow-sm transition">
           <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24">
             <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
             <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
@@ -411,40 +419,40 @@
         </button>
 
         <div id="googleUserProfilePill" class="hidden items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-full bg-white/10 border border-emerald-400/40 text-[11px]">
-          <img id="googleUserAvatar" src="" alt="Google Avatar" onerror="this.style.display='none'; document.getElementById('googleUserInitials').style.display='flex';" class="w-6 h-6 rounded-full object-cover border border-white/30" />
-          <span id="googleUserInitials" class="hidden w-6 h-6 rounded-full bg-indigo-600 text-white text-[10px] font-extrabold items-center justify-center">GC</span>
-          <div class="leading-tight">
+          <img id="googleUserAvatar" alt="Google Avatar" onerror="this.classList.add('hidden'); document.getElementById('googleUserInitials').classList.remove('hidden'); document.getElementById('googleUserInitials').classList.add('flex');" class="hidden w-6 h-6 rounded-full object-cover border border-white/30" />
+          <span id="googleUserInitials" class="flex w-6 h-6 rounded-full bg-indigo-600 text-white text-[10px] font-extrabold items-center justify-center">GC</span>
+          <div class="leading-tight hidden sm:block">
             <span id="googleUserName" class="font-extrabold text-white block max-w-[135px] truncate"></span>
             <span id="googleUserEmailSub" class="text-[9px] text-emerald-300 font-mono block max-w-[135px] truncate">Google расталған</span>
           </div>
           <button type="button" onclick="logoutGoogleUser()" class="ml-1 px-2 py-0.5 rounded-full bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 text-[10px] font-bold transition" title="Аккаунттан шығу">Шығу</button>
         </div>
 
-        <button type="button" onclick="openContractModal()" class="px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-amber-300 text-xs font-bold transition">
+        <button type="button" onclick="openContractModal()" class="px-2.5 sm:px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-amber-300 text-xs font-bold transition">
           Шарт & Чек-лист
         </button>
-        <button type="button" onclick="toggleChatWidget(true)" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-xs font-bold hover:from-indigo-500 hover:to-violet-500 shadow-sm flex items-center gap-1.5 transition">
+        <button type="button" onclick="toggleChatWidget(true)" class="px-3 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-xs font-bold hover:from-indigo-500 hover:to-violet-500 shadow-sm flex items-center gap-1.5 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
-          AI Ассистент
+          <span class="hidden sm:inline">AI Ассистент</span>
         </button>
-        <button type="button" onclick="toggleNotificationCenter()" class="relative px-3 py-2 rounded-xl bg-white/10 text-slate-200 text-xs font-bold hover:bg-white/20 transition flex items-center gap-1.5" title="Smart Notification Center">
+        <button type="button" onclick="toggleNotificationCenter()" class="relative px-2.5 py-2 rounded-xl bg-white/10 text-slate-200 text-xs font-bold hover:bg-white/20 transition flex items-center gap-1.5" title="Хабарлама орталығы">
           <svg class="w-4 h-4 text-cyan-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
           <span id="notifBadgeCount" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center shadow-md">0</span>
         </button>
-        <button type="button" onclick="toggleHistory()" class="px-3.5 py-2 rounded-xl bg-white/10 text-slate-200 text-xs font-bold hover:bg-white/20 transition">Тарих</button>
-        <button type="button" onclick="openReportGeneratorModal()" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold hover:bg-emerald-400 transition">PDF Есеп</button>
+        <button type="button" onclick="toggleHistory()" class="px-3 py-2 rounded-xl bg-white/10 text-slate-200 text-xs font-bold hover:bg-white/20 transition">Тарих</button>
+        <button type="button" onclick="openReportGeneratorModal()" class="px-3 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold hover:bg-emerald-400 transition">PDF Есеп</button>
       </div>
     </div>
 
     <div class="bg-slate-900/90 border-t border-white/10">
-      <div class="max-w-[1440px] mx-auto px-4 py-2 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+      <div class="max-w-[1440px] mx-auto px-3 sm:px-4 py-2 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
         <div class="flex items-center gap-2 shrink-0">
           <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">РЕСМИ &amp; ДЕМО:</span>
           <button type="button" onclick="selectPreset('egkn_ryskulbekova')" class="px-2.5 py-1 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-300 text-[11px] font-mono font-bold transition">20-313-036-468 (ЕГКН)</button>
           <button type="button" onclick="selectPreset('egkn_dostyk')" class="px-2.5 py-1 rounded-full bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/35 text-indigo-300 text-[11px] font-mono font-bold transition">20-315-023-179 (ЕГКН)</button>
-          <button type="button" onclick="selectPreset('conflict')" class="px-2.5 py-1 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-amber-300 text-[11px] font-mono font-bold transition">20-318-024-118 (Қызыл сызық)</button>
+          <button type="button" onclick="selectPreset('conflict')" class="px-2.5 py-1 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-amber-300 text-[11px] font-mono font-bold transition">20-322-024-118 (Қызыл сызық)</button>
           <button type="button" onclick="selectPreset('safe')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/15 border border-white/15 text-slate-300 text-[11px] font-mono font-bold transition">20-313-089-402 (Таза)</button>
-          <button type="button" onclick="selectPreset('danger')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/15 border border-white/15 text-slate-300 text-[11px] font-mono font-bold transition">20-317-011-774 (Қауіпті)</button>
+          <button type="button" onclick="selectPreset('danger')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/15 border border-white/15 text-slate-300 text-[11px] font-mono font-bold transition">20-321-011-774 (Қауіпті)</button>
         </div>
         <button type="button" onclick="openAddScenario()" class="px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold shrink-0 transition">+ Жаңа нүкте</button>
       </div>
@@ -481,7 +489,7 @@
           <span class="h-6 w-px bg-white/10"></span>
           <div>
             <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400 block">WGS84 КООРДИНАТА</span>
-            <span id="cineTypedCoords" class="text-[11px] font-mono font-bold text-cyan-300">43.20495°N, 76.87493°E</span>
+            <span id="cineTypedCoords" class="text-[11px] font-mono font-bold text-cyan-300">43.20480°N, 76.87435°E</span>
           </div>
         </div>
 
@@ -494,7 +502,7 @@
       </div>
 
       <div class="lg:col-span-7">
-        <div id="cineViewport" class="relative w-full h-[210px] sm:h-[235px] lg:h-[248px] rounded-2xl border border-indigo-400/25 bg-gradient-to-br from-[#061129] via-[#081634] to-[#050d22] shadow-2xl shadow-slate-950/80 overflow-hidden select-none">
+        <div id="cineViewport" class="relative w-full h-[200px] sm:h-[235px] lg:h-[248px] rounded-2xl border border-indigo-400/25 bg-gradient-to-br from-[#061129] via-[#081634] to-[#050d22] shadow-2xl shadow-slate-950/80 overflow-hidden select-none">
           <canvas id="cineParticlesCanvas" class="absolute inset-0 w-full h-full pointer-events-none opacity-90"></canvas>
           <div class="absolute right-[10%] top-[24%] w-48 h-28 bg-cyan-400/20 blur-2xl rounded-full pointer-events-none"></div>
           <div class="absolute left-[34%] top-[28%] w-48 h-28 bg-indigo-500/20 blur-2xl rounded-full pointer-events-none"></div>
@@ -624,7 +632,7 @@
   </section>
 
   <!-- MAIN WORKSPACE -->
-  <main id="cadastralSearchSection" class="flex-1 max-w-[1440px] w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+  <main id="cadastralSearchSection" class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-4 py-5 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
 
     <!-- LEFT SIDEBAR -->
     <aside class="lg:col-span-4 space-y-5">
@@ -651,25 +659,25 @@
             <select id="districtSelect" class="w-full rounded-2xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-xs font-semibold text-slate-800 outline-none focus:bg-white focus:border-indigo-600">
               <option value="Алматы қ., Бостандық ауданы (20-313)" selected>Алматы қ., Бостандық ауданы (20-313)</option>
               <option value="Алматы қ., Медеу ауданы (20-315)">Алматы қ., Медеу ауданы (20-315)</option>
-              <option value="Алматы қ., Наурызбай ауданы (20-318)">Алматы қ., Наурызбай ауданы (20-318)</option>
-              <option value="Алматы қ., Алатау ауданы (20-317)">Алматы қ., Алатау ауданы (20-317)</option>
+              <option value="Алматы қ., Наурызбай ауданы (20-322)">Алматы қ., Наурызбай ауданы (20-322)</option>
+              <option value="Алматы қ., Алатау ауданы (20-321)">Алматы қ., Алатау ауданы (20-321)</option>
               <option value="Алматы қ., Алмалы ауданы (20-311)">Алматы қ., Алмалы ауданы (20-311)</option>
               <option value="Алматы қ., Әуезов ауданы (20-312)">Алматы қ., Әуезов ауданы (20-312)</option>
               <option value="Алматы қ., Жетісу ауданы (20-314)">Алматы қ., Жетісу ауданы (20-314)</option>
-              <option value="Алматы қ., Түрксіб ауданы (20-316)">Алматы қ., Түрксіб ауданы (20-316)</option>
+              <option value="Алматы қ., Түрксіб ауданы (20-317)">Алматы қ., Түрксіб ауданы (20-317)</option>
             </select>
           </div>
 
           <div class="grid grid-cols-2 gap-2.5">
             <div>
               <label for="areaInput" class="font-bold text-slate-700 block mb-1">Жер ауданы (га)</label>
-              <input id="areaInput" type="number" step="0.01" value="0.42" class="w-full rounded-2xl border border-slate-300 bg-slate-50 px-3.5 py-2 font-mono text-xs font-bold text-slate-900 outline-none focus:bg-white focus:border-indigo-600" />
+              <input id="areaInput" type="number" step="0.01" min="0.01" value="0.42" class="w-full rounded-2xl border border-slate-300 bg-slate-50 px-3.5 py-2 font-mono text-xs font-bold text-slate-900 outline-none focus:bg-white focus:border-indigo-600" />
             </div>
             <div>
               <label for="purposeSelect" class="font-bold text-slate-700 block mb-1">Нысаналы мақсаты</label>
               <select id="purposeSelect" class="w-full rounded-2xl border border-slate-300 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-800 outline-none focus:bg-white focus:border-indigo-600">
-                <option value="ЖТҚ / ИЖС">ЖТҚ / ИЖС</option>
-                <option value="Көпқабатты ТК / Білім">Көпқабатты ТК / Білім</option>
+                <option value="ЖТҚ">ЖТҚ</option>
+                <option value="Көпқабатты ТК / Білім" selected>Көпқабатты ТК / Білім</option>
                 <option value="Коммерциялық нысан">Коммерциялық нысан</option>
               </select>
             </div>
@@ -700,7 +708,7 @@
         <div class="space-y-2 text-slate-700">
           <div>
             <span class="text-[10px] text-slate-400 block">Нақты мекенжайы:</span>
-            <b id="egknAddress" class="text-slate-900">г. Алматы, р-н Бостандыкский, ул. Рыскулбекова, уч. 28А (КазГАСА)</b>
+            <b id="egknAddress" class="text-slate-900">Алматы қ., Бостандық ауданы, Рысқұлбеков көшесі, 28А-уч. (КазГАСА)</b>
           </div>
           <div class="grid grid-cols-2 gap-2 pt-1">
             <div>
@@ -717,7 +725,7 @@
             <p id="egknPurpose" class="font-medium text-slate-800">Білім беру ғимараты, балабақша, жатақхана және паркингі бар тұрғын үй кешені</p>
           </div>
           <div class="pt-1 border-t border-slate-100 flex items-center justify-between gap-2">
-            <span id="egknCoordSource" class="text-[10px] font-mono text-indigo-600 font-bold">WGS84: 43.204952, 76.874929</span>
+            <span id="egknCoordSource" class="text-[10px] font-mono text-indigo-600 font-bold">WGS84: 43.204795, 76.874352</span>
             <a href="https://map.gov4c.kz/egkn/" target="_blank" rel="noopener noreferrer" class="text-[10px] font-extrabold text-slate-800 hover:text-indigo-600 underline shrink-0">ЕГКН (gov4c.kz) ↗</a>
           </div>
         </div>
@@ -740,7 +748,7 @@
 
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="text-[10px] font-bold text-slate-500 block mb-1">Мерзімі (жыл)</label>
+            <label for="loanTermSelect" class="text-[10px] font-bold text-slate-500 block mb-1">Мерзімі (жыл)</label>
             <select id="loanTermSelect" onchange="recalculateLoan()" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 font-bold outline-none">
               <option value="5">5 жыл</option>
               <option value="10" selected>10 жыл</option>
@@ -749,7 +757,7 @@
             </select>
           </div>
           <div>
-            <label class="text-[10px] font-bold text-slate-500 block mb-1">Жылдық мөлшерлеме</label>
+            <label for="loanRateSelect" class="text-[10px] font-bold text-slate-500 block mb-1">Жылдық мөлшерлеме</label>
             <select id="loanRateSelect" onchange="recalculateLoan()" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 font-bold outline-none">
               <option value="7">7% (Жеңілдетілген)</option>
               <option value="14.5" selected>14.5% (Стандарт)</option>
@@ -766,10 +774,10 @@
     </aside>
 
     <!-- RIGHT WORKSPACE -->
-    <section class="lg:col-span-8 space-y-5">
+    <section class="lg:col-span-8 space-y-5 min-w-0">
       <!-- KPI CARDS -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80 flex items-center gap-3">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-3.5">
+        <div class="bg-white rounded-3xl p-3.5 sm:p-4 shadow-sm border border-slate-200/80 flex items-center gap-3">
           <div class="relative w-12 h-12 shrink-0 flex items-center justify-center">
             <svg class="w-12 h-12 -rotate-90" viewBox="0 0 36 36">
               <circle cx="18" cy="18" r="15.5" fill="none" stroke="#e2e8f0" stroke-width="3.5" />
@@ -777,25 +785,25 @@
             </svg>
             <span id="safetyScoreText" class="absolute text-xs font-extrabold text-slate-900">94%</span>
           </div>
-          <div>
+          <div class="min-w-0">
             <span class="text-[10px] font-bold uppercase text-slate-400 block">Қауіпсіздік</span>
             <span id="riskBadgeText" class="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">Қауіпсіз</span>
           </div>
         </div>
 
-        <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-4 shadow-md border border-indigo-500/30">
+        <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-3.5 sm:p-4 shadow-md border border-indigo-500/30">
           <span class="text-[10px] font-bold uppercase text-cyan-300 block">⚡ Нарықтық құны (ML)</span>
-          <b id="mlPriceText" class="text-base sm:text-lg font-mono font-extrabold block mt-1">120 760 500 ₸</b>
+          <b id="mlPriceText" class="text-sm sm:text-lg font-mono font-extrabold block mt-1">120 760 500 ₸</b>
           <span id="mlPricePerSotka" class="text-[10px] text-slate-400 font-mono">~2 875 250 ₸ / сотық</span>
         </div>
 
-        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80">
+        <div class="bg-white rounded-3xl p-3.5 sm:p-4 shadow-sm border border-slate-200/80">
           <span class="text-[10px] font-bold uppercase text-slate-400 block">Жер ауданы</span>
-          <b id="kpiAreaHa" class="text-lg font-mono font-extrabold text-slate-900 block mt-1">0.42 га</b>
+          <b id="kpiAreaHa" class="text-base sm:text-lg font-mono font-extrabold text-slate-900 block mt-1">0.42 га</b>
           <span id="kpiAreaSotka" class="text-[10px] text-slate-500 font-mono">42.0 сотық (4 200 м²)</span>
         </div>
 
-        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80">
+        <div class="bg-white rounded-3xl p-3.5 sm:p-4 shadow-sm border border-slate-200/80">
           <span class="text-[10px] font-bold uppercase text-slate-400 block">Сәулет (Қызыл сызық)</span>
           <b id="kpiGeoShort" class="text-sm font-extrabold text-emerald-700 block mt-1">Таза (ЕГКН сәйкес)</b>
           <span id="kpiGeoSub" class="text-[10px] text-slate-500 block truncate">Шектеу аймағы жоқ</span>
@@ -834,8 +842,8 @@
               <button id="layerSeismicBtn" type="button" onclick="toggleGisOverlay('seismic')" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-700 font-bold transition">🌋 Сейсмика</button>
               <button id="layerAqiBtn" type="button" onclick="toggleGisOverlay('aqi')" class="px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold transition">🍃 AQI: <span id="aqiBadgeVal">36 (Таза ауа)</span></button>
             </div>
-            <div class="flex items-center gap-1.5">
-              <span id="mapCoordChip" class="font-mono text-[11px] font-bold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-xl">43.20495, 76.87493</span>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span id="mapCoordChip" class="font-mono text-[11px] font-bold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-xl">43.20480, 76.87435</span>
               <button type="button" onclick="openOfficialEgknSync()" class="px-3 py-1.5 rounded-xl bg-slate-950 hover:bg-indigo-950 text-cyan-300 border border-cyan-500/30 text-[11px] font-extrabold transition flex items-center gap-1 shadow-xs">
                 <span>🌐 ЕГКН (map.gov4c.kz) ашу ↗</span>
               </button>
@@ -843,15 +851,15 @@
           </div>
 
           <div class="flex flex-wrap gap-2">
-            <input id="pinSearchInput" type="text" onkeydown="if(event.key==='Enter') searchAndPinLocation()" placeholder="ЕГКН-нан көрген көше аты (мыс: пр. Достык, 308) немесе WGS84 / EPSG:3857 координат..." class="flex-1 min-w-[220px] rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs outline-none focus:bg-white focus:border-indigo-600" />
+            <input id="pinSearchInput" type="text" onkeydown="if(event.key==='Enter') searchAndPinLocation()" placeholder="ЕГКН-нан көрген көше аты (мыс: Достық даңғылы, 308) немесе WGS84 / EPSG:3857 координат..." class="flex-1 min-w-[200px] rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs outline-none focus:bg-white focus:border-indigo-600" />
             <button type="button" onclick="searchAndPinLocation()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">Табу</button>
             <button type="button" onclick="bindPinnedPointToCadastral()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-cyan-300 text-xs font-bold transition">📌 Нүктені бекіту</button>
           </div>
 
           <div class="px-3.5 py-2 rounded-2xl bg-amber-50/90 border border-amber-200/90 text-[11px] text-amber-950 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <b class="text-amber-900">🔑 ЕГКН (map.gov4c.kz) бірге жұмыс істеу:</b>
-              <span>1) «ЕГКН (map.gov4c.kz) ашу» басып ресми картадан учаскені көріңіз → 2) Көше атын не WGS84 / EPSG:3857 координатын жазыңыз немесе картадан басып, <b>«📌 Нүктені бекіту»</b> батырмасын басыңыз.</span>
+              <b class="text-amber-900">🔑 ЕГКН (map.gov4c.kz) картасымен бірге жұмыс істеу:</b>
+              <span> 1) «ЕГКН (map.gov4c.kz) ашу» басып ресми картадан учаскені көріңіз → 2) Көше атын не WGS84 / EPSG:3857 координатын жазыңыз немесе картадан басып, <b>«📌 Нүктені бекіту»</b> батырмасын басыңыз.</span>
             </div>
             <span id="pinnedCountBadge" class="font-mono text-[10px] font-bold text-indigo-700 bg-white px-2 py-0.5 rounded-lg border border-indigo-200 shrink-0">Бекітілген нүктелер: 0</span>
           </div>
@@ -872,7 +880,7 @@
               <button type="button" onclick="toggleChatWidget(true)" class="font-bold text-violet-600 hover:underline">AI чаттан сұрау →</button>
             </div>
           </div>
-          <p class="text-[11px] text-slate-500">ҚР Жер кодексі (43, 76-баптар) және ҚНжЕ нормативтері бойынша сарапталды:</p>
+          <p class="text-[11px] text-slate-500">ҚР Жер кодексі (43, 107, 109-баптар), ҚР Құрылыс кодексі (09.01.2026 № 253-VIII ҚРЗ, 76-бап) және ҚР ҚН / ҚР ЕЖ нормативтері бойынша сарапталды:</p>
           <div id="ragReportList" class="space-y-2 text-xs"></div>
         </div>
       </div>
@@ -882,18 +890,18 @@
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
             <h3 class="text-base font-extrabold text-slate-900">Екі жер учаскесін салыстыру (Compare VS)</h3>
-            <p class="text-xs text-slate-500">Бағасы, қауіпсіздік индексі, экологиясы және сәулеттік шектеулері бойынша AI салыстыру</p>
+            <p class="text-xs text-slate-500">Бағасы, қауіпсіздік индексі, нысаналы мақсаты, құрылыс мүмкіндігі және шектеулері бойынша салыстыру</p>
           </div>
           <button type="button" onclick="runCompareVS()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">Салыстыруды жаңарту</button>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <div>
-            <label class="font-bold text-slate-700 block mb-1">Учаске A</label>
+            <label for="compareSelectA" class="font-bold text-slate-700 block mb-1">Учаске A</label>
             <select id="compareSelectA" onchange="runCompareVS()" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono font-bold"></select>
           </div>
           <div>
-            <label class="font-bold text-slate-700 block mb-1">Учаске B</label>
+            <label for="compareSelectB" class="font-bold text-slate-700 block mb-1">Учаске B</label>
             <select id="compareSelectB" onchange="runCompareVS()" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono font-bold"></select>
           </div>
         </div>
@@ -985,11 +993,11 @@
         </div>
 
         <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
-          <div class="xl:col-span-8 relative h-[340px] sm:h-[390px] rounded-2xl border border-cyan-400/25 bg-[#040c21] overflow-hidden select-none">
+          <div class="xl:col-span-8 relative h-[300px] sm:h-[390px] rounded-2xl border border-cyan-400/25 bg-[#040c21] overflow-hidden select-none">
             <div id="digitalTwinCanvasHost" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
-            <div class="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between text-[10px] text-slate-300 pointer-events-none">
-              <span class="px-2.5 py-1 rounded-lg bg-slate-950/75 border border-white/10 backdrop-blur-sm">🖱️ 360° айналдыру • 🔍 Үлкейту • 📍 Бұрыш нүктесін басыңыз</span>
-              <span id="twinElevBadge" class="px-2.5 py-1 rounded-lg bg-slate-950/75 border border-cyan-400/25 font-mono text-cyan-300">H: ~842 м</span>
+            <div class="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 text-[10px] text-slate-300 pointer-events-none">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-950/75 border border-white/10 backdrop-blur-sm truncate">🖱️ 360° айналдыру • 🔍 Үлкейту • 📍 Бұрыш нүктесін басыңыз</span>
+              <span id="twinElevBadge" class="px-2.5 py-1 rounded-lg bg-slate-950/75 border border-cyan-400/25 font-mono text-cyan-300 shrink-0">H: ~842 м</span>
             </div>
           </div>
 
@@ -1003,7 +1011,7 @@
               <div class="grid grid-cols-2 gap-2">
                 <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">
                   <span class="text-[9px] text-slate-400 uppercase block">Кадастр нөмірі</span>
-                  <b id="twinInfoCad" class="font-mono text-white text-[11px]">—</b>
+                  <b id="twinInfoCad" class="font-mono text-white text-[11px]">20-313-036-468</b>
                 </div>
                 <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">
                   <span class="text-[9px] text-slate-400 uppercase block">Бедер биіктігі</span>
@@ -1011,7 +1019,7 @@
                 </div>
                 <div class="col-span-2 p-2.5 rounded-xl bg-white/5 border border-white/10">
                   <span class="text-[9px] text-slate-400 uppercase block">Орталық WGS84 координатасы</span>
-                  <b id="twinInfoCoords" class="font-mono text-emerald-300 text-[11px]">—</b>
+                  <b id="twinInfoCoords" class="font-mono text-emerald-300 text-[11px]">43.204795°N, 76.874352°E</b>
                 </div>
               </div>
 
@@ -1019,8 +1027,8 @@
                 <span class="text-[10px] font-bold uppercase text-slate-400 block">Шекара нүктелерін жеке таңдау:</span>
                 <div id="twinVertexButtons" class="flex flex-wrap gap-1.5"></div>
                 <div id="twinSelectedVertexBox" class="p-2.5 rounded-xl bg-indigo-950/70 border border-cyan-400/30 text-[11px] space-y-1">
-                  <div class="flex justify-between font-bold"><span id="twinVertexTitle" class="text-cyan-300">Нүкте P1</span><span id="twinVertexElev" class="font-mono text-violet-300">842.4 м</span></div>
-                  <div id="twinVertexCoord" class="font-mono text-slate-200 text-[10px]">43.205480°N, 76.874100°E</div>
+                  <div class="flex justify-between gap-2 font-bold"><span id="twinVertexTitle" class="text-cyan-300">Нүкте P1</span> <span id="twinVertexElev" class="font-mono text-violet-300">842.0 м</span></div>
+                  <div id="twinVertexCoord" class="font-mono text-slate-200 text-[10px]">43.205086°N, 76.873953°E</div>
                 </div>
               </div>
             </div>
@@ -1036,12 +1044,12 @@
       <div id="tabPanel-simulator" class="hidden glass-dark-card rounded-3xl p-4 sm:p-5 text-white space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3.5">
           <div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
               <span class="px-2 py-0.5 rounded-full bg-violet-500/20 border border-violet-400/40 text-violet-200 text-[10px] font-extrabold uppercase">Construction Simulator 3D</span>
-              <span id="simComplianceBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-extrabold">✓ Шекара ішінде</span>
+              <span id="simComplianceBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-extrabold">✓ Шекара ішінде (GREEN)</span>
             </div>
             <h3 class="text-base sm:text-lg font-extrabold mt-1">3D Құрылыс Симуляторы және Сценарийлер</h3>
-            <p class="text-xs text-slate-300 mt-0.5">Учаске үстіне виртуалды ғимарат қойып, шекара сәйкестігін және құрылыс аумағын есептеңіз</p>
+            <p class="text-xs text-slate-300 mt-0.5">Учаске үстіне виртуалды ғимарат қойып, шекара сәйкестігін (≥3 м шегініс) және құрылыс аумағын есептеңіз</p>
           </div>
           <div class="flex items-center gap-2">
             <button type="button" onclick="resetSimPlacement()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 text-[11px] font-bold transition">↺ Ортаға қою</button>
@@ -1079,14 +1087,12 @@
 
         <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
           <div class="xl:col-span-8 space-y-3">
-            <div class="relative h-[330px] sm:h-[370px] rounded-2xl border border-indigo-400/30 bg-[#040c21] overflow-hidden select-none">
+            <div class="relative h-[300px] sm:h-[370px] rounded-2xl border border-indigo-400/30 bg-[#040c21] overflow-hidden select-none">
               <div id="sim3DCanvasHost" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
-              <div id="simBoundaryAlertOverlay" class="hidden absolute top-3 left-3 right-3 z-20 px-3.5 py-2 rounded-xl bg-rose-600/90 border border-rose-300/60 text-white text-xs font-extrabold shadow-lg backdrop-blur-md">
-                ⚠️ НАЗАР АУДАРЫҢЫЗ: Ғимарат жер учаскесінің шекарасынан шығып кетті! Өлшемін кішірейтіңіз немесе жылжытыңыз.
-              </div>
-              <div class="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between text-[10px] text-slate-300 pointer-events-none">
-                <span class="px-2.5 py-1 rounded-lg bg-slate-950/75 border border-white/10">🖱️ Камераны айналдыру • Оң жақтағы бақылаумен ғимаратты басқарыңыз</span>
-                <span id="simDimsBadge" class="px-2.5 py-1 rounded-lg bg-slate-950/75 border border-cyan-400/25 font-mono text-cyan-300">12м × 10м</span>
+              <div id="simBoundaryAlertOverlay" class="hidden absolute top-3 left-3 right-3 z-20 px-3.5 py-2 rounded-xl border text-xs font-extrabold shadow-lg backdrop-blur-md"></div>
+              <div class="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 text-[10px] text-slate-300 pointer-events-none">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-950/75 border border-white/10 truncate">🖱️ Камераны айналдыру • 🔍 Zoom • Оң жақтағы бақылаумен басқарыңыз</span>
+                <span id="simDimsBadge" class="px-2.5 py-1 rounded-lg bg-slate-950/75 border border-cyan-400/25 font-mono text-cyan-300 shrink-0">12 м × 10 м</span>
               </div>
             </div>
 
@@ -1115,24 +1121,28 @@
 
             <div class="space-y-2.5">
               <div>
-                <div class="flex justify-between text-[11px] font-bold"><span>Ені (Width)</span><span id="simValW" class="font-mono text-cyan-300">12 м</span></div>
+                <div class="flex justify-between gap-2 text-[11px] font-bold"><span>Ені (Width)</span> <span id="simValW" class="font-mono text-cyan-300">12 м</span></div>
                 <input id="simWidthSlider" type="range" min="6" max="55" step="1" value="12" oninput="updateSimFromControls()" class="w-full accent-cyan-400" />
               </div>
               <div>
-                <div class="flex justify-between text-[11px] font-bold"><span>Ұзындығы (Depth)</span><span id="simValD" class="font-mono text-cyan-300">10 м</span></div>
+                <div class="flex justify-between gap-2 text-[11px] font-bold"><span>Ұзындығы (Depth)</span> <span id="simValD" class="font-mono text-cyan-300">10 м</span></div>
                 <input id="simDepthSlider" type="range" min="6" max="55" step="1" value="10" oninput="updateSimFromControls()" class="w-full accent-cyan-400" />
               </div>
               <div>
-                <div class="flex justify-between text-[11px] font-bold"><span>Айналдыру (Бұрыш)</span><span id="simValRot" class="font-mono text-violet-300">0°</span></div>
+                <div class="flex justify-between gap-2 text-[11px] font-bold"><span>Қабат / Биіктігі</span> <span id="simValFloors" class="font-mono text-emerald-300">1 қабат (3.6 м)</span></div>
+                <input id="simFloorsSlider" type="range" min="1" max="9" step="1" value="1" oninput="updateSimFromControls()" class="w-full accent-emerald-400" />
+              </div>
+              <div>
+                <div class="flex justify-between gap-2 text-[11px] font-bold"><span>Айналдыру (Бұрыш)</span> <span id="simValRot" class="font-mono text-violet-300">0°</span></div>
                 <input id="simRotSlider" type="range" min="0" max="360" step="5" value="0" oninput="updateSimFromControls()" class="w-full accent-violet-400" />
               </div>
               <div class="grid grid-cols-2 gap-2">
                 <div>
-                  <div class="flex justify-between text-[10px] font-bold"><span>Жылжыту X</span><span id="simValX" class="font-mono text-slate-300">0 м</span></div>
+                  <div class="flex justify-between gap-1 text-[10px] font-bold"><span>Жылжыту X</span> <span id="simValX" class="font-mono text-slate-300">0 м</span></div>
                   <input id="simPosXSlider" type="range" min="-35" max="35" step="1" value="0" oninput="updateSimFromControls()" class="w-full accent-indigo-400" />
                 </div>
                 <div>
-                  <div class="flex justify-between text-[10px] font-bold"><span>Жылжыту Z</span><span id="simValZ" class="font-mono text-slate-300">0 м</span></div>
+                  <div class="flex justify-between gap-1 text-[10px] font-bold"><span>Жылжыту Z</span> <span id="simValZ" class="font-mono text-slate-300">0 м</span></div>
                   <input id="simPosZSlider" type="range" min="-35" max="35" step="1" value="0" oninput="updateSimFromControls()" class="w-full accent-indigo-400" />
                 </div>
               </div>
@@ -1149,9 +1159,10 @@
             </div>
 
             <div id="simNormativeBox" class="p-3 rounded-xl bg-white/5 border border-white/10 text-[11px] space-y-1 leading-relaxed">
-              <div class="flex justify-between"><span class="text-slate-400">Жалпы пайдалы аудан:</span><b id="simGrossArea" class="font-mono text-white">120 м²</b></div>
-              <div class="flex justify-between"><span class="text-slate-400">Биіктігі / Қабат:</span><b id="simHeightLabel" class="font-mono text-cyan-300">3.6 м (1 қабат)</b></div>
-              <p id="simNormativeNote" class="text-[10px] text-emerald-300 pt-1 border-t border-white/10">✓ Ғимарат учаске шекарасы ішінде орналасқан.</p>
+              <div class="flex justify-between gap-2"><span class="text-slate-400">Жалпы пайдалы аудан:</span> <b id="simGrossArea" class="font-mono text-white">120 м²</b></div>
+              <div class="flex justify-between gap-2"><span class="text-slate-400">Биіктігі / Қабат:</span> <b id="simHeightLabel" class="font-mono text-cyan-300">3.6 м (1 қабат)</b></div>
+              <div class="flex justify-between gap-2"><span class="text-slate-400">Шекараға дейінгі шегініс:</span> <b id="simMarginLabel" class="font-mono text-emerald-300">26.4 м</b></div>
+              <p id="simNormativeNote" class="text-[10px] text-emerald-300 pt-1 border-t border-white/10">✓ GREEN: Ғимарат учаске шекарасы ішінде және ≥3 м нормативтік шегініс сақталған.</p>
             </div>
           </div>
         </div>
@@ -1169,29 +1180,29 @@
       <div id="tabPanel-changeDetection" class="hidden glass-dark-card rounded-3xl p-4 sm:p-5 text-white space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3.5">
           <div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
               <span class="px-2 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/35 text-cyan-300 text-[10px] font-extrabold uppercase">AI Change Detection</span>
-              <span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/35 text-amber-300 text-[10px] font-extrabold">DEMO AI ТАЛДАУ</span>
+              <span id="changeModeBadge" class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/35 text-amber-300 text-[10px] font-extrabold">DEMO MODE (Синтетикалық үлгі)</span>
             </div>
             <h3 class="text-base sm:text-lg font-extrabold mt-1">Учаскедегі өзгерістерді спутниктік AI талдау</h3>
-            <p class="text-xs text-slate-300 mt-0.5">Бұрынғы және қазіргі суреттерді Before/After немесе қатар режимде салыстырыңыз</p>
+            <p class="text-xs text-slate-300 mt-0.5">Бұрынғы және қазіргі суреттерді жүктеп, нақты пиксельдік айырмашылықты есептеңіз немесе DEMO үлгісін көріңіз</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <div class="flex bg-slate-900/90 border border-white/15 rounded-xl p-1 text-[11px]">
               <button id="changeModeSliderBtn" type="button" onclick="setChangeViewMode('slider')" class="px-3 py-1 rounded-lg bg-cyan-500 text-slate-950 font-extrabold transition">Before / After</button>
               <button id="changeModeSplitBtn" type="button" onclick="setChangeViewMode('split')" class="px-3 py-1 rounded-lg text-slate-300 hover:text-white font-bold transition">Қатар көру</button>
             </div>
-            <button type="button" onclick="runDemoChangeAnalysis()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-extrabold transition">🔍 AI Талдау</button>
+            <button type="button" onclick="runDemoChangeAnalysis()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-extrabold transition">🔍 Талдау</button>
             <button type="button" onclick="saveChangeSnapshot()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-cyan-200 text-[11px] font-bold transition">💾 Тарихқа сақтау</button>
           </div>
         </div>
 
         <div class="p-3 rounded-2xl bg-slate-900/80 border border-white/10 flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-2 flex-wrap">
-            <span class="text-[10px] font-extrabold uppercase text-slate-400">📅 Уақыт шкаласы (Салыстыру күні):</span>
+            <span class="text-[10px] font-extrabold uppercase text-slate-400">📅 Уақыт шкаласы (DEMO):</span>
             <div id="changeTimelineButtons" class="flex flex-wrap gap-1.5"></div>
           </div>
-          <div class="flex items-center gap-2 text-[10px]">
+          <div class="flex items-center gap-2 text-[10px] flex-wrap">
             <label class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer font-bold text-slate-200">
               + Бұрынғы сурет
               <input type="file" accept="image/*" class="hidden" onchange="handleCustomChangeUpload(this, 'before')" />
@@ -1205,7 +1216,7 @@
 
         <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
           <div class="xl:col-span-8 space-y-2.5">
-            <div id="changeSliderWrap" class="relative h-[300px] sm:h-[340px] rounded-2xl overflow-hidden border border-cyan-400/25 bg-[#040c21] select-none">
+            <div id="changeSliderWrap" class="relative h-[280px] sm:h-[340px] rounded-2xl overflow-hidden border border-cyan-400/25 bg-[#040c21] select-none">
               <canvas id="changeAfterCanvas" class="absolute inset-0 w-full h-full"></canvas>
               <div id="changeBeforeClip" class="absolute inset-0 overflow-hidden" style="width: 50%;">
                 <canvas id="changeBeforeCanvas" class="h-full max-w-none"></canvas>
@@ -1213,34 +1224,37 @@
               <div id="changeDividerLine" class="absolute top-0 bottom-0 w-0.5 bg-cyan-400 pointer-events-none" style="left: 50%;">
                 <div class="ba-slider-handle absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-slate-950 border-2 border-cyan-400 text-cyan-300 text-xs font-extrabold flex items-center justify-center">↔</div>
               </div>
-              <span id="changeBeforeBadge" class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-white/15 text-[10px] font-mono font-bold text-slate-200 pointer-events-none">БҰРЫН: 2022-09</span>
-              <span id="changeAfterBadge" class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-cyan-400/35 text-[10px] font-mono font-bold text-cyan-300 pointer-events-none">ҚАЗІР: 2026-12 (AI)</span>
+              <span id="changeBeforeBadge" class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-white/15 text-[10px] font-mono font-bold text-slate-200 pointer-events-none">DEMO: 2022-09</span>
+              <span id="changeAfterBadge" class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-cyan-400/35 text-[10px] font-mono font-bold text-cyan-300 pointer-events-none">DEMO: 2026-12</span>
               <input id="changeRangeSlider" type="range" min="5" max="95" value="50" oninput="updateBeforeAfterSlider(this.value)" class="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize z-20" />
             </div>
 
             <div id="changeSplitWrap" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div class="relative h-[260px] rounded-2xl overflow-hidden border border-white/15 bg-[#040c21]">
+              <div class="relative h-[240px] rounded-2xl overflow-hidden border border-white/15 bg-[#040c21]">
                 <canvas id="changeSplitBeforeCanvas" class="w-full h-full"></canvas>
                 <span id="changeSplitBeforeTag" class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-lg bg-slate-950/85 text-[10px] font-mono font-bold">Бұрын</span>
               </div>
-              <div class="relative h-[260px] rounded-2xl overflow-hidden border border-cyan-400/30 bg-[#040c21]">
+              <div class="relative h-[240px] rounded-2xl overflow-hidden border border-cyan-400/30 bg-[#040c21]">
                 <canvas id="changeSplitAfterCanvas" class="w-full h-full"></canvas>
-                <span id="changeSplitAfterTag" class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-lg bg-slate-950/85 text-[10px] font-mono font-bold text-cyan-300">Қазір (AI аймақтары)</span>
+                <span id="changeSplitAfterTag" class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-lg bg-slate-950/85 text-[10px] font-mono font-bold text-cyan-300">Қазір (өзгеріс аймақтары)</span>
               </div>
             </div>
           </div>
 
           <div class="xl:col-span-4 rounded-2xl bg-slate-900/80 border border-white/10 p-4 space-y-3 text-xs">
-            <div class="flex items-center justify-between">
-              <span class="text-[10px] font-extrabold uppercase text-cyan-300">Өзгеріс көрсеткіші</span>
+            <div class="flex items-center justify-between gap-2">
+              <span id="changePercentLabel" class="text-[10px] font-extrabold uppercase text-cyan-300">Өзгеріс көрсеткіші (DEMO)</span>
               <span id="changePercentValue" class="text-xl font-mono font-extrabold text-amber-300">18.4%</span>
             </div>
             <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
               <div id="changePercentBar" class="h-full bg-gradient-to-r from-cyan-400 via-amber-400 to-rose-500 transition-all duration-500" style="width: 46%"></div>
             </div>
+            <p id="changeDisclaimerNote" class="text-[10px] text-amber-200/90 bg-amber-500/10 border border-amber-400/25 rounded-xl p-2 leading-relaxed">
+              Нақты спутниктік мұрағат API-ы қосылмағандықтан көрсеткіш DEMO режимінде. Нақты есеп үшін жоғарыдан өз «Бұрынғы» және «Қазіргі» суреттеріңізді жүктеңіз.
+            </p>
 
             <div class="space-y-1.5">
-              <span class="text-[10px] font-bold uppercase text-slate-400 block">Анықталған нысандар (Демо AI):</span>
+              <span class="text-[10px] font-bold uppercase text-slate-400 block">Анықталған аймақтар:</span>
               <div id="changeObjectsList" class="space-y-1.5"></div>
             </div>
 
@@ -1256,12 +1270,12 @@
       <div id="tabPanel-conflictAI" class="hidden bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
           <div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
               <span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-extrabold uppercase">Boundary Conflict AI</span>
-              <span id="conflictDataModeBadge" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">Координаталық салыстыру</span>
+              <span id="conflictDataModeBadge" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">Координаталық полигон талдауы</span>
             </div>
             <h3 class="text-base font-extrabold text-slate-900 mt-1">Шекаралардың қабаттасуын және сәйкессіздігін тексеру</h3>
-            <p class="text-xs text-slate-500">Бірнеше учаскені таңдап, шекара қабаттасуы мен координата айырмашылығын тексеріңіз</p>
+            <p class="text-xs text-slate-500">Бірнеше учаскені таңдап, шекара қабаттасу ауданын (м²) және координата айырмашылығын тексеріңіз</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="loadDemoOverlapCase()" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-bold transition">🧪 Тестілік қабаттасу (DEMO)</button>
@@ -1270,7 +1284,7 @@
         </div>
 
         <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-          <div class="flex items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs font-extrabold text-slate-700">Тексерілетін учаскелерді таңдаңыз (кемінде 2):</span>
             <button type="button" onclick="runBoundaryConflictCheck(false)" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">⚖️ Шекараны тексеру</button>
           </div>
@@ -1283,7 +1297,7 @@
           <div id="conflictMap"></div>
           <div class="absolute bottom-2.5 left-2.5 z-[400] flex items-center gap-2 bg-white/95 backdrop-blur px-3 py-1.5 rounded-xl border border-slate-200 text-[10px] font-bold shadow-sm">
             <span class="flex items-center gap-1 text-emerald-700"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span> Тексерілген таза аймақ</span>
-            <span class="flex items-center gap-1 text-rose-700"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></span> Қабаттасу / Күмәнді аймақ</span>
+            <span class="flex items-center gap-1 text-rose-700"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></span> Қабаттасу аймағы</span>
           </div>
         </div>
 
@@ -1294,6 +1308,7 @@
                 <tr>
                   <th class="p-3 font-bold">Жұп / Учаскелер</th>
                   <th class="p-3 font-bold">Арақашықтық</th>
+                  <th class="p-3 font-bold">Қабаттасу</th>
                   <th class="p-3 font-bold">Мәртебе</th>
                 </tr>
               </thead>
@@ -1313,7 +1328,7 @@
           <div>
             <div class="flex items-center gap-2">
               <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-extrabold uppercase">Legal History Timeline</span>
-              <span id="legalHistoryCadBadge" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-800 text-[10px] font-mono font-bold">—</span>
+              <span id="legalHistoryCadBadge" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-800 text-[10px] font-mono font-bold">20-313-036-468</span>
             </div>
             <h3 class="text-base font-extrabold text-slate-900 mt-1">Учаскенің құқықтық және кадастрлық тарихы</h3>
             <p class="text-xs text-slate-500">Тек расталған тексерулер, құжат жаңартулары және ресми дереккөз жазбалары</p>
@@ -1322,13 +1337,13 @@
         </div>
 
         <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
-          <b>Адал дереккөз принципі:</b> Егер мемлекеттік мұрағаттан (eGov / АИС ГЗК) ресми тарихи үзінді жүктелмесе, жүйе ойдан шығарылған тарих жасамайды — тек нақты жүргізілген тексерулер мен сіз енгізген құжат жазбаларын көрсетеді.
+          <b>Адал дереккөз принципі:</b> Егер мемлекеттік мұрағаттан (eGov / ЕГКН — бұрынғы АИС ГЗК) ресми тарихи үзінді жүктелмесе, жүйе ойдан шығарылған тарих жасамайды — тек нақты жүргізілген тексерулер мен сіз енгізген құжат жазбаларын көрсетеді.
         </div>
 
         <div id="legalEventFormBox" class="hidden p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 text-xs">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div>
-              <label class="font-bold text-slate-700 block mb-1">Оқиға түрі</label>
+              <label for="legalEvtType" class="font-bold text-slate-700 block mb-1">Оқиға түрі</label>
               <select id="legalEvtType" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-semibold bg-white">
                 <option value="Құжат жаңартуы">Құжат жаңартуы</option>
                 <option value="Аудан өзгерісі">Аудан өзгерісі</option>
@@ -1337,11 +1352,11 @@
               </select>
             </div>
             <div>
-              <label class="font-bold text-slate-700 block mb-1">Күні</label>
+              <label for="legalEvtDate" class="font-bold text-slate-700 block mb-1">Күні</label>
               <input id="legalEvtDate" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono bg-white" />
             </div>
             <div>
-              <label class="font-bold text-slate-700 block mb-1">Құжат мәртебесі</label>
+              <label for="legalEvtStatus" class="font-bold text-slate-700 block mb-1">Құжат мәртебесі</label>
               <select id="legalEvtStatus" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-semibold bg-white">
                 <option value="Расталған">Расталған</option>
                 <option value="Тексерілуде">Тексерілуде</option>
@@ -1350,7 +1365,7 @@
             </div>
           </div>
           <div>
-            <label class="font-bold text-slate-700 block mb-1">Түсініктеме (құжат нөмірі немесе негіздеме)</label>
+            <label for="legalEvtNote" class="font-bold text-slate-700 block mb-1">Түсініктеме (құжат нөмірі немесе негіздеме)</label>
             <input id="legalEvtNote" type="text" placeholder="Мысалы: eGov Ф-2 анықтамасы бойынша ауыртпалық жоқ екені расталды" class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white outline-none focus:border-indigo-600" />
           </div>
           <div class="flex justify-end gap-2">
@@ -1379,2294 +1394,4 @@
         </div>
       </div>
 
-      <div class="relative h-[320px] sm:h-[380px] rounded-3xl overflow-hidden border border-cyan-500/25 bg-[#040a1a] shadow-2xl">
-        <div id="bottom3DHost" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
-        <div id="bottom3DInfoCard" class="absolute top-3 left-3 z-20 max-w-xs p-3.5 rounded-2xl bg-slate-950/85 border border-cyan-400/35 backdrop-blur-md text-xs space-y-1">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[10px] font-extrabold uppercase text-cyan-300">Таңдалған 3D учаске</span>
-            <span id="bottom3DBadge" class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">94% Қауіпсіз</span>
-          </div>
-          <div id="bottom3DCad" class="font-mono font-extrabold text-white">20-313-036-468</div>
-          <div id="bottom3DAddr" class="text-[11px] text-slate-300">Алматы қ., Бостандық ауданы (КазГАСА)</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- FOOTER -->
-  <footer class="bg-slate-950 text-slate-400 border-t border-white/10 py-4 px-4 text-[11px]">
-    <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
-      <span><b class="text-white">GeoCheck AI 2.0</b> · LandAI командасы · АЖиОЗ 25-12 тобы</span>
-      <span>Жүйе алдын ала автоматты талдау береді; бұл мемлекеттік органның ресми қорытындысын алмастырмайды.</span>
-    </div>
-  </footer>
-
-  <!-- FLOATING AI CHAT WIDGET -->
-  <button type="button" onclick="toggleChatWidget()" class="fixed bottom-5 right-5 z-[80] w-13 h-13 p-3.5 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white shadow-2xl shadow-indigo-600/40 transition active:scale-95" title="AI Ассистент">
-    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
-  </button>
-
-  <div id="floatingChatWidget" class="hidden fixed bottom-20 right-5 z-[85] w-[340px] sm:w-[380px] max-w-[calc(100vw-2.5rem)] bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
-    <div class="p-3.5 bg-slate-950 text-white flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-        <div>
-          <div class="text-xs font-extrabold">GeoCheck AI Ассистент</div>
-          <div class="text-[10px] text-slate-400">Gemini RAG · KK / RU / EN</div>
-        </div>
-      </div>
-      <div class="flex items-center gap-1">
-        <button type="button" onclick="openApiKeyModal()" class="text-[10px] px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-cyan-300 font-bold">🔑 API</button>
-        <button type="button" onclick="toggleChatWidget(false)" class="p-1 text-slate-400 hover:text-white">✕</button>
-      </div>
-    </div>
-    <div id="floatingChatMessages" class="h-72 overflow-y-auto p-3.5 space-y-2.5 bg-slate-50 text-xs"></div>
-    <div class="p-2.5 bg-white border-t border-slate-200 flex gap-2">
-      <input id="floatingChatInput" type="text" placeholder="Сұрақ жазыңыз..." onkeydown="if(event.key==='Enter') sendFloatingChat()" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs outline-none focus:border-indigo-600" />
-      <button type="button" onclick="sendFloatingChat()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">➤</button>
-    </div>
-  </div>
-
-  <!-- MAIN APPLICATION MODULE (FIREBASE AUTH + FIRESTORE + ALL GEOCHECK AI 2.0 MODULES) -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getAuth,
-      GoogleAuthProvider,
-      signInWithPopup,
-      signInWithRedirect,
-      getRedirectResult,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import {
-      getFirestore,
-      collection,
-      addDoc,
-      getDocs,
-      deleteDoc,
-      doc,
-      serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-    // =========================================================================
-    // 1. FIREBASE CONFIGURATION (geochek-ai) & MANDATORY GOOGLE AUTH GATE
-    // =========================================================================
-    const firebaseConfig = {
-      apiKey: "AIzaSyB1cHHUwj9kXhNASYoOPmHi8Hh1GKfiWV8",
-      authDomain: "geochek-ai.firebaseapp.com",
-      projectId: "geochek-ai",
-      storageBucket: "geochek-ai.firebasestorage.app",
-      messagingSenderId: "578176998692",
-      appId: "1:578176998692:web:56cc8fa65ee0b29bc527b1"
-    };
-
-    const fbApp = initializeApp(firebaseConfig);
-    const fbAuth = getAuth(fbApp);
-    const fbDb = getFirestore(fbApp);
-    const googleProvider = new GoogleAuthProvider();
-    googleProvider.setCustomParameters({ prompt: "select_account" });
-
-    let currentUser = null;
-    let appInitialized = false;
-
-    function showToast(msg, type = "info") {
-      const box = document.getElementById("toastContainer");
-      if (!box) return;
-      const colors = {
-        success: "bg-emerald-600 text-white",
-        error: "bg-rose-600 text-white",
-        warn: "bg-amber-500 text-slate-950",
-        info: "bg-slate-900 text-white border border-cyan-400/30"
-      };
-      const el = document.createElement("div");
-      el.className = `pointer-events-auto px-4 py-2.5 rounded-2xl shadow-xl text-xs font-bold transition-all duration-300 ${colors[type] || colors.info}`;
-      el.textContent = msg;
-      box.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = "0";
-        el.style.transform = "translateY(8px)";
-        setTimeout(() => el.remove(), 300);
-      }, 3600);
-    }
-    window.showToast = showToast;
-
-    function showAuthGateError(htmlMsg) {
-      const errBox = document.getElementById("authGateError");
-      if (!errBox) return;
-      errBox.innerHTML = htmlMsg;
-      errBox.classList.remove("hidden");
-    }
-
-    function updateAuthUI(user) {
-      currentUser = user;
-      const gate = document.getElementById("authGateOverlay");
-      const signInBtn = document.getElementById("googleSignInBtn");
-      const profilePill = document.getElementById("googleUserProfilePill");
-      const avatar = document.getElementById("googleUserAvatar");
-      const initials = document.getElementById("googleUserInitials");
-      const nameEl = document.getElementById("googleUserName");
-      const emailEl = document.getElementById("googleUserEmailSub");
-      const histStatus = document.getElementById("historyAccountStatus");
-
-      if (user) {
-        if (gate) gate.classList.add("hidden");
-        document.body.classList.remove("overflow-hidden");
-        if (signInBtn) signInBtn.classList.add("hidden");
-        if (profilePill) {
-          profilePill.classList.remove("hidden");
-          profilePill.classList.add("flex");
-        }
-        const displayName = user.displayName || (user.email ? user.email.split("@")[0] : "Google User");
-        if (nameEl) nameEl.textContent = displayName;
-        if (emailEl) emailEl.textContent = user.email || "Google расталған";
-        if (initials) initials.textContent = displayName.slice(0, 2).toUpperCase();
-        if (avatar) {
-          if (user.photoURL) {
-            avatar.src = user.photoURL;
-            avatar.style.display = "block";
-            if (initials) initials.style.display = "none";
-          } else {
-            avatar.style.display = "none";
-            if (initials) initials.style.display = "flex";
-          }
-        }
-        if (histStatus) histStatus.textContent = `Бұлттық тарих: ${user.email || displayName}`;
-
-        if (!appInitialized) {
-          appInitialized = true;
-          bootWorkspace();
-        }
-        loadInspectionHistory();
-      } else {
-        if (gate) gate.classList.remove("hidden");
-        document.body.classList.add("overflow-hidden");
-        if (signInBtn) signInBtn.classList.remove("hidden");
-        if (profilePill) {
-          profilePill.classList.add("hidden");
-          profilePill.classList.remove("flex");
-        }
-        if (histStatus) histStatus.textContent = "Кіру талап етіледі";
-      }
-    }
-
-    window.loginWithGoogle = async () => {
-      const btn = document.getElementById("authGateGoogleBtn");
-      const lbl = document.getElementById("authGateBtnLabel");
-      const errBox = document.getElementById("authGateError");
-      if (errBox) errBox.classList.add("hidden");
-      if (btn) btn.disabled = true;
-      if (lbl) lbl.textContent = "Google терезесі ашылуда...";
-
-      try {
-        await signInWithPopup(fbAuth, googleProvider);
-        showToast("Google аккаунтымен сәтті кірдіңіз!", "success");
-      } catch (err) {
-        console.error("Google Sign-In Error:", err);
-        const code = err?.code || "";
-        const host = window.location.hostname || "localhost";
-        if (code === "auth/unauthorized-domain") {
-          showAuthGateError(
-            `<b>Домен рұқсат етілмеген:</b> <code>${host}</code><br/>Firebase Console → Authentication → Settings → <b>Authorized domains</b> ішіне осы доменді қосыңыз.`
-          );
-        } else if (code === "auth/popup-blocked") {
-          showAuthGateError("Браузер қалқымалы терезені бұғаттады. Қайта бағыттау арқылы кірудеміз...");
-          try {
-            await signInWithRedirect(fbAuth, googleProvider);
-          } catch (rErr) {
-            showAuthGateError(`Кіру қатесі: ${rErr.message}`);
-          }
-        } else if (code === "auth/popup-closed-by-user") {
-          showAuthGateError("Google кіру терезесі жабылды. Қайтадан басып көріңіз.");
-        } else if (code === "auth/operation-not-allowed") {
-          showAuthGateError("Firebase Console → Authentication → Sign-in method ішінде <b>Google</b> провайдерін қосыңыз (Enable).");
-        } else {
-          showAuthGateError(`Google кіру қатесі (${code || "error"}): ${err.message}`);
-        }
-      } finally {
-        if (btn) btn.disabled = false;
-        if (lbl) lbl.textContent = "Google-мен кіру";
-      }
-    };
-
-    window.logoutGoogleUser = async () => {
-      try {
-        await signOut(fbAuth);
-        window.toggleHistory(false);
-        showToast("Google аккаунтынан шықтыңыз.", "info");
-      } catch (err) {
-        showToast("Шығу кезінде қате: " + err.message, "error");
-      }
-    };
-
-    getRedirectResult(fbAuth).catch((err) => {
-      if (err) console.warn("Redirect auth check:", err.message);
-    });
-
-    onAuthStateChanged(fbAuth, (user) => {
-      updateAuthUI(user);
-    });
-
-    // =========================================================================
-    // 2. DATA PRESETS, DISTRICTS & APPLICATION STATE
-    // =========================================================================
-    const ALMATY_DISTRICTS = {
-      "Алматы қ., Бостандық ауданы (20-313)": { prefix: "20-313", lat: 43.204952, lng: 76.874929, ratePerSotka: 2875250, aqi: 36, aqiText: "36 (Таза ауа)", elev: 842 },
-      "Алматы қ., Медеу ауданы (20-315)": { prefix: "20-315", lat: 43.212259, lng: 76.968705, ratePerSotka: 3650000, aqi: 28, aqiText: "28 (Өте таза)", elev: 965 },
-      "Алматы қ., Наурызбай ауданы (20-318)": { prefix: "20-318", lat: 43.203500, lng: 76.816500, ratePerSotka: 1820000, aqi: 44, aqiText: "44 (Қалыпты)", elev: 810 },
-      "Алматы қ., Алатау ауданы (20-317)": { prefix: "20-317", lat: 43.281400, lng: 76.842100, ratePerSotka: 1350000, aqi: 68, aqiText: "68 (Орташа)", elev: 725 },
-      "Алматы қ., Алмалы ауданы (20-311)": { prefix: "20-311", lat: 43.256700, lng: 76.928600, ratePerSotka: 4100000, aqi: 54, aqiText: "54 (Қалыпты)", elev: 790 },
-      "Алматы қ., Әуезов ауданы (20-312)": { prefix: "20-312", lat: 43.226800, lng: 76.855400, ratePerSotka: 2450000, aqi: 51, aqiText: "51 (Қалыпты)", elev: 778 },
-      "Алматы қ., Жетісу ауданы (20-314)": { prefix: "20-314", lat: 43.292500, lng: 76.935200, ratePerSotka: 1950000, aqi: 62, aqiText: "62 (Орташа)", elev: 715 },
-      "Алматы қ., Түрксіб ауданы (20-316)": { prefix: "20-316", lat: 43.334100, lng: 76.976500, ratePerSotka: 1580000, aqi: 65, aqiText: "65 (Орташа)", elev: 685 }
-    };
-
-    const PARCEL_PRESETS = {
-      egkn_ryskulbekova: {
-        id: "egkn_ryskulbekova",
-        cad: "20-313-036-468",
-        district: "Алматы қ., Бостандық ауданы (20-313)",
-        areaHa: 0.42,
-        purpose: "Көпқабатты ТК / Білім",
-        address: "г. Алматы, р-н Бостандыкский, ул. Рыскулбекова, уч. 28А (КазГАСА)",
-        category: "Елді мекендер жері",
-        ownerType: "Жеке меншік",
-        egknPurpose: "Білім беру ғимараты, балабақша, жатақхана және паркингі бар тұрғын үй кешені",
-        lat: 43.204952,
-        lng: 76.874929,
-        safety: 94,
-        riskLabel: "Қауіпсіз",
-        geoShort: "Таза (ЕГКН сәйкес)",
-        geoSub: "Шектеу аймағы жоқ",
-        redLineMeters: 0,
-        verified: true,
-        trustText: "✓ Расталған дерек (WGS84)",
-        radar: [95, 96, 94, 92, 93],
-        ragNotes: [
-          { type: "ok", text: "ЕГКН (map.gov4c.kz) бойынша кадастрлық шекара мен WGS84 координаталары дәл сәйкес келеді." },
-          { type: "ok", text: "ҚР Жер кодексінің 43-бабына сәйкес нысаналы мақсаты бекітілген, қызыл сызықпен қиылысу анықталмады." },
-          { type: "info", text: "Мәміле алдында eGov.kz порталынан өзекті Ф-2 (ауыртпалықтар туралы) анықтамасын тексеріңіз." }
-        ]
-      },
-      egkn_dostyk: {
-        id: "egkn_dostyk",
-        cad: "20-315-023-179",
-        district: "Алматы қ., Медеу ауданы (20-315)",
-        areaHa: 0.15,
-        purpose: "ЖТҚ / ИЖС",
-        address: "г. Алматы, р-н Медеуский, пр. Достык, уч. 308",
-        category: "Елді мекендер жері",
-        ownerType: "Жеке меншік",
-        egknPurpose: "Жеке тұрғын үй құрылысы және қызмет көрсету",
-        lat: 43.212259,
-        lng: 76.968705,
-        safety: 89,
-        riskLabel: "Қауіпсіз",
-        geoShort: "Таза (ЕГКН сәйкес)",
-        geoSub: "Тау бөктері — рельеф еңісі 3.2°",
-        redLineMeters: 0,
-        verified: true,
-        trustText: "✓ Расталған дерек (WGS84)",
-        radar: [92, 90, 88, 90, 85],
-        ragNotes: [
-          { type: "ok", text: "ЕГКН деректерімен сәйкес келеді. Достық даңғылы бойындағы инженерлік желілер қолжетімді." },
-          { type: "warn", text: "Медеу ауданының тау бөктері аймағы: құрылыс алдында геологиялық-сейсмикалық қорытынды ұсынылады." }
-        ]
-      },
-      conflict: {
-        id: "conflict",
-        cad: "20-318-024-118",
-        district: "Алматы қ., Наурызбай ауданы (20-318)",
-        areaHa: 0.08,
-        purpose: "ЖТҚ / ИЖС",
-        address: "Алматы қ., Наурызбай ауданы (DEMO қызыл сызық сценарийі)",
-        category: "Елді мекендер жері",
-        ownerType: "Жеке меншік",
-        egknPurpose: "Жеке тұрғын үй құрылысы (ЖТҚ)",
-        lat: 43.203500,
-        lng: 76.816500,
-        safety: 72,
-        riskLabel: "Орташа тәуекел",
-        geoShort: "Қызыл сызық (1.2 м)",
-        geoSub: "Жол кеңейту аймағымен қиылысу",
-        redLineMeters: 1.2,
-        verified: false,
-        trustText: "DEMO / Тестілік",
-        radar: [78, 62, 65, 84, 71],
-        ragNotes: [
-          { type: "warn", text: "ТЕСТІЛІК DEMO: Учаске солтүстік бұрышында қалалық қызыл сызықпен 1.2 м қиылысу анықталды." },
-          { type: "info", text: "СНиП РК 3.01-01-2008 бойынша ғимаратты қызыл сызықтан кемінде 3 м шегіндіріп салу талап етіледі." }
-        ]
-      },
-      safe: {
-        id: "safe",
-        cad: "20-313-089-402",
-        district: "Алматы қ., Бостандық ауданы (20-313)",
-        areaHa: 0.12,
-        purpose: "ЖТҚ / ИЖС",
-        address: "Алматы қ., Бостандық ауданы, Орбита-3 маңы (DEMO таза учаске)",
-        category: "Елді мекендер жері",
-        ownerType: "Жеке меншік",
-        egknPurpose: "Жеке тұрғын үй құрылысы",
-        lat: 43.216500,
-        lng: 76.914500,
-        safety: 96,
-        riskLabel: "Қауіпсіз",
-        geoShort: "Таза (Шектеу жоқ)",
-        geoSub: "Инженерлік желілер қосылған",
-        redLineMeters: 0,
-        verified: false,
-        trustText: "DEMO / Тестілік",
-        radar: [97, 96, 95, 96, 96],
-        ragNotes: [
-          { type: "ok", text: "ТЕСТІЛІК DEMO: Қызыл сызық, ЛЭП және санитарлық аймақтармен қиылысу анықталған жоқ." },
-          { type: "ok", text: "Жер ауданы мен нысаналы мақсаты ЖТҚ талаптарына толық сәйкес келеді." }
-        ]
-      },
-      danger: {
-        id: "danger",
-        cad: "20-317-011-774",
-        district: "Алматы қ., Алатау ауданы (20-317)",
-        areaHa: 0.06,
-        purpose: "ЖТҚ / ИЖС",
-        address: "Алматы қ., Алатау ауданы (DEMO жоғары тәуекел)",
-        category: "Санитарлық аймақ",
-        ownerType: "Уақытша жер пайдалану",
-        egknPurpose: "Шаруашылық",
-        lat: 43.281400,
-        lng: 76.842100,
-        safety: 41,
-        riskLabel: "Жоғары қауіп",
-        geoShort: "Қауіпті (ЛЭП + 4.5 м)",
-        geoSub: "Қызыл сызық & қорғау аймағы",
-        redLineMeters: 4.5,
-        verified: false,
-        trustText: "DEMO / Тестілік",
-        radar: [38, 35, 40, 30, 62],
-        ragNotes: [
-          { type: "danger", text: "ТЕСТІЛІК DEMO: Жоғары кернеулі электр желісінің (ЛЭП) қорғау аймағы және қызыл сызықпен 4.5 м қиылысу анықталды." },
-          { type: "danger", text: "Сатып алу алдында міндетті түрде ресми АПЗ және eGov Ф-2 анықтамасын тексеру қажет." }
-        ]
-      }
-    };
-
-    let activeParcel = { ...PARCEL_PRESETS.egkn_ryskulbekova };
-    let currentMlPrice = 120760500;
-    let uploadedDocName = "";
-    let customPinnedPoints = JSON.parse(localStorage.getItem("geocheck_pinned_points_v2") || "{}");
-    let chatMessages = [];
-    let activeTab = "gis";
-
-    function formatKzt(val) {
-      return Math.round(val).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " ₸";
-    }
-
-    function computeParcelPolygon(lat, lng, areaHa) {
-      const sideM = Math.sqrt(Math.max(areaHa, 0.04) * 10000);
-      const dLat = (sideM * 0.52) / 111320;
-      const dLng = (sideM * 0.62) / (111320 * Math.cos((lat * Math.PI) / 180));
-      return [
-        [lat + dLat, lng - dLng],
-        [lat + dLat * 0.92, lng + dLng],
-        [lat - dLat, lng + dLng * 0.92],
-        [lat - dLat * 0.94, lng - dLng]
-      ];
-    }
-
-    function computeMlPrice(district, areaHa, safety) {
-      const d = ALMATY_DISTRICTS[district] || ALMATY_DISTRICTS["Алматы қ., Бостандық ауданы (20-313)"];
-      const sotka = Math.max(areaHa, 0.01) * 100;
-      const riskFactor = 0.72 + (safety / 100) * 0.3;
-      return Math.round(sotka * d.ratePerSotka * riskFactor);
-    }
-
-    // Динамикалық 5 факторлы тәуекел мен қауіпсіздік пайызын есептеу (қатып қалған 86%/88% орнына)
-    function calculateDynamicRiskProfile({ cad, district, areaHa, lat, lng, purpose, hasDoc = false, isPinned = false }) {
-      const dInfo = ALMATY_DISTRICTS[district] || ALMATY_DISTRICTS["Алматы қ., Бостандық ауданы (20-313)"];
-      const cleanCad = (cad || "").trim();
-      const clamp = (v, min = 25, max = 98) => Math.max(min, Math.min(max, Math.round(v)));
-
-      // Алматыдағы сейсмикалық жарық сызығына дейінгі жуық қашықтық (км)
-      const faultDistKm = (() => {
-        const x1 = 76.81, y1 = 43.195, x2 = 76.98, y2 = 43.232;
-        const dx = x2 - x1, dy = y2 - y1;
-        const t = Math.max(0, Math.min(1, ((lng - x1) * dx + (lat - y1) * dy) / (dx * dx + dy * dy)));
-        const px = x1 + t * dx, py = y1 + t * dy;
-        return Math.hypot((lat - py) * 111.32, (lng - px) * 81.2);
-      })();
-
-      // Учаске координатасы мен нөміріне негізделген детерминистік ауытқу
-      const seedStr = `${cleanCad}|${lat.toFixed(4)}|${lng.toFixed(4)}`;
-      let hash = 0;
-      for (let i = 0; i < seedStr.length; i++) {
-        hash = ((hash << 5) - hash + seedStr.charCodeAt(i)) | 0;
-      }
-      const microVar = (Math.abs(hash) % 35) - 20; // -20 .. +14 аралығында кең әртүрлілік
-
-      const ragNotes = [];
-
-      // 1. Заңдық және кадастрлық сәйкестік
-      let scoreLegal = 76;
-      const validFormat = /^\d{2}-\d{3}-\d{3}-\d{3,4}$/.test(cleanCad);
-      const prefixMatches = cleanCad.startsWith(dInfo.prefix);
-      if (validFormat) {
-        scoreLegal += 8;
-      } else {
-        scoreLegal -= 22;
-        ragNotes.push({ type: "warn", text: `Кадастрлық нөмір (${cleanCad}) стандартты форматқа толық сәйкес емес.` });
-      }
-      if (prefixMatches) {
-        scoreLegal += 8;
-      } else {
-        scoreLegal -= 18;
-        ragNotes.push({ type: "warn", text: `Кадастр префиксі таңдалған аудан кодымен (${dInfo.prefix}) сәйкес келмейді — ауданды нақтылаңыз.` });
-      }
-      if (hasDoc) scoreLegal += 8;
-
-      // 2. Шекара және гео-орналасу
-      let scoreBoundary = 74 + microVar;
-      const inAlmatyBounds = lat >= 43.10 && lat <= 43.42 && lng >= 76.70 && lng <= 77.12;
-      if (inAlmatyBounds) {
-        scoreBoundary += 6;
-      } else {
-        scoreBoundary -= 28;
-        ragNotes.push({ type: "danger", text: "Координаталар Алматы қаласының әкімшілік шекарасынан тыс орналасқан." });
-      }
-      if (isPinned) scoreBoundary += 9;
-
-      // 3. ҚНжЕ нормативтері (жер ауданы, мақсаты, рельеф)
-      let scoreNorms = 84;
-      if (areaHa < 0.04) {
-        scoreNorms -= 24;
-        ragNotes.push({ type: "warn", text: `Жер ауданы өте шағын (${areaHa} га): ҚНжЕ бойынша ғимарат шегіністерін сақтау қиындауы мүмкін.` });
-      } else if (areaHa < 0.06) {
-        scoreNorms -= 12;
-      } else if (areaHa >= 0.12 && areaHa <= 0.6) {
-        scoreNorms += 7;
-      }
-      if (purpose === "Көпқабатты ТК / Білім" && areaHa < 0.2) {
-        scoreNorms -= 18;
-        ragNotes.push({ type: "warn", text: `«${purpose}» мақсаты үшін ${areaHa} га аудан жеткіліксіз болуы мүмкін (кемінде 0.20 га ұсынылады).` });
-      } else if (purpose === "Коммерциялық нысан" && areaHa < 0.08) {
-        scoreNorms -= 13;
-        ragNotes.push({ type: "info", text: `Коммерциялық нысан үшін автотұрақ пен кірме жол нормативін (${areaHa} га) АПЗ арқылы тексеріңіз.` });
-      }
-      if (dInfo.elev >= 900) {
-        scoreNorms -= 7;
-        ragNotes.push({ type: "info", text: `Тау бөктері аймағы (~${dInfo.elev} м): құрылыс алдында инженерлік-геологиялық зерттеу ұсынылады.` });
-      }
-
-      // 4. Экология (AQI) & Сейсмикалық аймақ
-      let scoreEcoSeismic = 102 - Math.round(dInfo.aqi * 0.72);
-      if (faultDistKm < 0.9) {
-        scoreEcoSeismic -= 22;
-        ragNotes.push({ type: "danger", text: `Сейсмикалық жарық сызығына жақын (~${faultDistKm.toFixed(1)} км): күшейтілген сейсмотөзімді жоба талап етіледі.` });
-      } else if (faultDistKm < 2.0) {
-        scoreEcoSeismic -= 9;
-        ragNotes.push({ type: "info", text: `Сейсмикалық белсенді аймаққа қашықтық: ~${faultDistKm.toFixed(1)} км (9 балдық норматив).` });
-      }
-      if (dInfo.aqi >= 60) {
-        ragNotes.push({ type: "warn", text: `Ауданның орташа ауа сапасы индексі жоғарылау (AQI: ${dInfo.aqiText}).` });
-      }
-
-      // 5. Құжат және дереккөз толықтығы
-      let scoreDoc = 68 + (hasDoc ? 20 : 0) + (isPinned ? 10 : 0) + (validFormat && prefixMatches ? 5 : -10);
-
-      const radar = [
-        clamp(scoreLegal, 25, 98),
-        clamp(scoreBoundary, 25, 98),
-        clamp(scoreNorms, 25, 98),
-        clamp(scoreEcoSeismic, 25, 98),
-        clamp(scoreDoc, 25, 98)
-      ];
-
-      const safety = clamp(
-        radar[0] * 0.24 + radar[1] * 0.24 + radar[2] * 0.18 + radar[3] * 0.20 + radar[4] * 0.14,
-        34,
-        97
-      );
-
-      // Алдын ала гео-бағалау бойынша қызыл сызық тәуекелі
-      let redLineMeters = 0;
-      if (radar[1] < 58) {
-        redLineMeters = Number((1.5 + (Math.abs(hash) % 28) / 10).toFixed(1));
-        ragNotes.push({ type: "danger", text: `Алдын ала гео-талдау: жол жиегі немесе қызыл сызықпен ~${redLineMeters} м қиылысу қаупі бар — ЕГКН-де тексеріңіз.` });
-      } else if (radar[1] < 70) {
-        redLineMeters = Number((0.4 + (Math.abs(hash) % 9) / 10).toFixed(1));
-        ragNotes.push({ type: "warn", text: `Алдын ала гео-талдау: шекара маңында ~${redLineMeters} м қызыл сызық шектеуі болуы мүмкін.` });
-      }
-
-      const riskLabel = safety >= 80 ? "Қауіпсіз" : safety >= 62 ? "Орташа тәуекел" : "Жоғары қауіп";
-      const geoShort = redLineMeters > 0
-        ? `Тәуекел (~${redLineMeters} м)`
-        : isPinned
-        ? "Таза (Бекітілген)"
-        : "Таза (Алдын ала)";
-      const geoSub = redLineMeters > 0
-        ? "Қызыл сызық / шекараны нақтылаңыз"
-        : `AQI ${dInfo.aqi} · Сейсмика ~${faultDistKm.toFixed(1)} км`;
-
-      if (ragNotes.length === 0) {
-        ragNotes.push({ type: "ok", text: `Кадастр форматы (${cleanCad}), аудан (${district}) және жер көлемі (${areaHa} га) базалық нормативтерге сәйкес.` });
-      }
-      if (!hasDoc) {
-        ragNotes.push({ type: "info", text: "Мемлекеттік акт (PDF/JPG) жүктелмегендіктен құжат балы төмендетілді — дәлірек нәтиже үшін құжат тіркеңіз." });
-      }
-
-      return { safety, riskLabel, geoShort, geoSub, redLineMeters, radar, ragNotes };
-    }
-
-    window.validateCadastralLive = (val) => {
-      const statusEl = document.getElementById("cadFormatStatus");
-      if (!statusEl) return;
-      const ok = /^\d{2}-\d{3}-\d{3}-\d{3,4}$/.test((val || "").trim());
-      statusEl.textContent = ok ? "✓ Формат дұрыс" : "⚠️ 20-XXX-XXX-XXX форматы";
-      statusEl.className = ok ? "text-[10px] font-bold text-emerald-600" : "text-[10px] font-bold text-amber-600";
-    };
-
-    function renderActiveParcelUI() {
-      const p = activeParcel;
-      const dInfo = ALMATY_DISTRICTS[p.district] || ALMATY_DISTRICTS["Алматы қ., Бостандық ауданы (20-313)"];
-
-      const cadInp = document.getElementById("cadastralInput");
-      if (cadInp) cadInp.value = p.cad;
-      window.validateCadastralLive(p.cad);
-
-      const distSel = document.getElementById("districtSelect");
-      if (distSel && Array.from(distSel.options).some((o) => o.value === p.district)) {
-        distSel.value = p.district;
-      }
-      const areaInp = document.getElementById("areaInput");
-      if (areaInp) areaInp.value = p.areaHa;
-
-      const purpSel = document.getElementById("purposeSelect");
-      if (purpSel && Array.from(purpSel.options).some((o) => o.value === p.purpose)) {
-        purpSel.value = p.purpose;
-      }
-
-      const trustBadge = document.getElementById("sourceTrustBadge");
-      if (trustBadge) {
-        trustBadge.textContent = p.trustText || (p.verified ? "✓ Расталған дерек (WGS84)" : "Алдын ала AI есеп");
-        trustBadge.className = p.verified
-          ? "px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold"
-          : "px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold";
-      }
-
-      const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
-      setTxt("egknAddress", p.address);
-      setTxt("egknCategory", p.category);
-      setTxt("egknOwnerType", p.ownerType);
-      setTxt("egknPurpose", p.egknPurpose);
-      setTxt("egknCoordSource", `WGS84: ${p.lat.toFixed(6)}, ${p.lng.toFixed(6)}`);
-
-      // KPI 1: Safety score & circular gauge
-      setTxt("safetyScoreText", `${p.safety}%`);
-      const circle = document.getElementById("safetyGaugeCircle");
-      const riskBadge = document.getElementById("riskBadgeText");
-      if (circle) {
-        circle.setAttribute("stroke-dasharray", `${p.safety} 100`);
-        circle.setAttribute("stroke", p.safety >= 80 ? "#10b981" : p.safety >= 62 ? "#f59e0b" : "#e11d48");
-      }
-      if (riskBadge) {
-        riskBadge.textContent = p.riskLabel;
-        riskBadge.className = p.safety >= 80
-          ? "inline-block mt-0.5 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold"
-          : p.safety >= 62
-          ? "inline-block mt-0.5 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold"
-          : "inline-block mt-0.5 px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-extrabold";
-      }
-
-      // KPI 2: ML Market Price & Mortgage
-      currentMlPrice = computeMlPrice(p.district, p.areaHa, p.safety);
-      const sotka = Math.max(p.areaHa * 100, 0.1);
-      setTxt("mlPriceText", formatKzt(currentMlPrice));
-      setTxt("mlPricePerSotka", `~${formatKzt(currentMlPrice / sotka)} / сотық`);
-      window.recalculateLoan();
-
-      // KPI 3: Area
-      setTxt("kpiAreaHa", `${p.areaHa.toFixed(2)} га`);
-      setTxt("kpiAreaSotka", `${(p.areaHa * 100).toFixed(1)} сотық (${Math.round(p.areaHa * 10000).toLocaleString("ru-RU")} м²)`);
-
-      // KPI 4: Architecture / Red line
-      const geoShortEl = document.getElementById("kpiGeoShort");
-      if (geoShortEl) {
-        geoShortEl.textContent = p.geoShort;
-        geoShortEl.className = p.redLineMeters > 0
-          ? "text-sm font-extrabold text-rose-600 block mt-1"
-          : "text-sm font-extrabold text-emerald-700 block mt-1";
-      }
-      setTxt("kpiGeoSub", p.geoSub);
-
-      // Map chips & AQI
-      setTxt("aqiBadgeVal", dInfo.aqiText);
-      setTxt("mapCoordChip", `${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}`);
-      setTxt("pinnedCountBadge", `Бекітілген нүктелер: ${Object.keys(customPinnedPoints).length}`);
-
-      // RAG Conclusion list
-      const ragBox = document.getElementById("ragReportList");
-      if (ragBox) {
-        const styles = {
-          ok: { cls: "bg-emerald-50 border-emerald-200 text-emerald-950", icon: "✅" },
-          warn: { cls: "bg-amber-50 border-amber-200 text-amber-950", icon: "⚠️" },
-          danger: { cls: "bg-rose-50 border-rose-200 text-rose-950", icon: "🚨" },
-          info: { cls: "bg-indigo-50/70 border-indigo-200 text-slate-800", icon: "ℹ️" }
-        };
-        ragBox.innerHTML = (p.ragNotes || []).map((n) => {
-          const st = styles[n.type] || styles.info;
-          return `<div class="p-3 rounded-2xl border ${st.cls} flex items-start gap-2 leading-relaxed"><span>${st.icon}</span><span>${n.text}</span></div>`;
-        }).join("");
-      }
-
-      updateGisMap();
-      if (activeTab === "analytics") updateAnalyticsCharts();
-      if (activeTab === "digitalTwin") syncDigitalTwinToParcel();
-      if (activeTab === "simulator") syncSimulatorToParcel();
-      if (activeTab === "legalHistory") renderLegalHistory();
-    }
-
-    window.selectPreset = (key) => {
-      if (!PARCEL_PRESETS[key]) return;
-      activeParcel = { ...PARCEL_PRESETS[key] };
-      renderActiveParcelUI();
-      showToast(`Учаске таңдалды: ${activeParcel.cad}`, "info");
-    };
-
-    window.recalculateLoan = () => {
-      const pct = Number(document.getElementById("loanDownSlider").value) || 30;
-      const years = Number(document.getElementById("loanTermSelect").value) || 10;
-      const annualRate = Number(document.getElementById("loanRateSelect").value) || 14.5;
-      const downAmt = currentMlPrice * (pct / 100);
-      const principal = Math.max(0, currentMlPrice - downAmt);
-      const r = annualRate / 100 / 12;
-      const n = years * 12;
-      const monthly = r > 0 ? (principal * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1) : principal / n;
-
-      document.getElementById("loanDownLabel").textContent = `${pct}%`;
-      document.getElementById("loanDownAmount").textContent = formatKzt(downAmt);
-      document.getElementById("loanMonthlyPayment").textContent = formatKzt(monthly);
-    };
-
-    window.processFile = (input) => {
-      const file = input.files?.[0];
-      if (!file) return;
-      uploadedDocName = file.name;
-      document.getElementById("fileLabel").textContent = `✅ Жүктелді: ${file.name}`;
-      pushSmartNotification("Құжат жүктелді", `"${file.name}" файлы OCR + RAG тексеруіне дайын.`, "info");
-      showToast(`Құжат жүктелді: ${file.name}`, "success");
-    };
-
-    window.startFullInspection = async () => {
-      const cad = document.getElementById("cadastralInput").value.trim() || activeParcel.cad;
-      const district = document.getElementById("districtSelect").value;
-      const areaHa = Math.max(0.01, parseFloat(document.getElementById("areaInput").value) || 0.1);
-      const purpose = document.getElementById("purposeSelect").value;
-
-      const matched = Object.values(PARCEL_PRESETS).find((x) => x.cad === cad);
-      const pinned = customPinnedPoints[cad];
-      const dInfo = ALMATY_DISTRICTS[district] || ALMATY_DISTRICTS["Алматы қ., Бостандық ауданы (20-313)"];
-
-      if (matched && !matched.id.startsWith("user_")) {
-        activeParcel = { ...matched, district, areaHa, purpose };
-      } else {
-        const lat = pinned ? pinned.lat : (matched ? matched.lat : dInfo.lat);
-        const lng = pinned ? pinned.lng : (matched ? matched.lng : dInfo.lng);
-        const calc = calculateDynamicRiskProfile({
-          cad,
-          district,
-          areaHa,
-          lat,
-          lng,
-          purpose,
-          hasDoc: Boolean(uploadedDocName),
-          isPinned: Boolean(pinned || matched?.verified)
-        });
-        activeParcel = {
-          id: matched?.id || "custom_" + Date.now(),
-          cad,
-          district,
-          areaHa,
-          purpose,
-          address: pinned?.address || matched?.address || `${district} (Пайдаланушы енгізген)`,
-          category: "Елді мекендер жері",
-          ownerType: "Жеке меншік",
-          egknPurpose: purpose,
-          lat,
-          lng,
-          safety: calc.safety,
-          riskLabel: calc.riskLabel,
-          geoShort: calc.geoShort,
-          geoSub: uploadedDocName ? `Құжат: ${uploadedDocName}` : calc.geoSub,
-          redLineMeters: calc.redLineMeters,
-          verified: Boolean(pinned),
-          trustText: pinned ? "📌 Қолмен бекітілген (WGS84)" : "Алдын ала AI есеп",
-          radar: calc.radar,
-          ragNotes: calc.ragNotes
-        };
-      }
-
-      renderActiveParcelUI();
-      await saveInspectionToHistory({
-        cad: activeParcel.cad,
-        district: activeParcel.district,
-        areaHa: activeParcel.areaHa,
-        safety: activeParcel.safety,
-        riskLabel: activeParcel.riskLabel,
-        mlPrice: currentMlPrice,
-        lat: activeParcel.lat,
-        lng: activeParcel.lng,
-        address: activeParcel.address,
-        createdAtIso: new Date().toISOString()
-      });
-
-      pushSmartNotification(
-        "Тексеру аяқталды",
-        `${activeParcel.cad} — Қауіпсіздік: ${activeParcel.safety}%, ML бағасы: ${formatKzt(currentMlPrice)}`,
-        activeParcel.safety < 60 ? "warn" : "success"
-      );
-      showToast(`Тексеру аяқталды: ${activeParcel.cad} (${activeParcel.safety}%)`, "success");
-    };
-
-    // =========================================================================
-    // 4. ADD NEW SCENARIO MODAL (+ Жаңа нүкте — Алматының 8 ауданы)
-    // =========================================================================
-    window.openAddScenario = () => {
-      document.getElementById("addScenarioModal").classList.remove("hidden");
-      window.onNewScenarioDistrictChange(document.getElementById("newScenDistrict").value);
-    };
-    window.closeAddScenario = () => document.getElementById("addScenarioModal").classList.add("hidden");
-
-    window.onNewScenarioDistrictChange = (districtName) => {
-      const info = ALMATY_DISTRICTS[districtName];
-      if (!info) return;
-      document.getElementById("newScenDistrict").value = districtName;
-      const randBlock = String(Math.floor(100 + Math.random() * 899));
-      const randLot = String(Math.floor(100 + Math.random() * 899));
-      // Әр жаңа нүкте аудан ішінде әртүрлі орынға түсуі үшін шағын гео-ауытқу
-      const jitterLat = (Math.random() - 0.5) * 0.014;
-      const jitterLng = (Math.random() - 0.5) * 0.018;
-      document.getElementById("newScenCad").value = `${info.prefix}-${randBlock}-${randLot}`;
-      document.getElementById("newScenAddr").value = districtName.replace(/\s*\([^)]*\)/, "");
-      document.getElementById("newScenLat").value = (info.lat + jitterLat).toFixed(6);
-      document.getElementById("newScenLng").value = (info.lng + jitterLng).toFixed(6);
-    };
-
-    window.submitNewScenario = () => {
-      const district = document.getElementById("newScenDistrict").value;
-      const cad = document.getElementById("newScenCad").value.trim() || "20-313-120-455";
-      const areaHa = Math.max(0.01, parseFloat(document.getElementById("newScenArea").value) || 0.1);
-      const addr = document.getElementById("newScenAddr").value.trim() || district;
-      const purpose = document.getElementById("newScenPurpose")?.value || "ЖТҚ / ИЖС";
-      const lat = parseFloat(document.getElementById("newScenLat").value) || 43.2165;
-      const lng = parseFloat(document.getElementById("newScenLng").value) || 76.9145;
-
-      const calc = calculateDynamicRiskProfile({
-        cad,
-        district,
-        areaHa,
-        lat,
-        lng,
-        purpose,
-        hasDoc: Boolean(uploadedDocName),
-        isPinned: false
-      });
-
-      const key = "user_" + Date.now();
-      PARCEL_PRESETS[key] = {
-        id: key,
-        cad,
-        district,
-        areaHa,
-        purpose,
-        address: addr,
-        category: "Елді мекендер жері",
-        ownerType: "Жеке меншік",
-        egknPurpose: purpose,
-        lat,
-        lng,
-        safety: calc.safety,
-        riskLabel: calc.riskLabel,
-        geoShort: calc.geoShort,
-        geoSub: calc.geoSub,
-        redLineMeters: calc.redLineMeters,
-        verified: false,
-        trustText: "📍 Жаңа нүкте (Алдын ала AI)",
-        radar: calc.radar,
-        ragNotes: calc.ragNotes
-      };
-      activeParcel = { ...PARCEL_PRESETS[key] };
-      populateCompareSelects();
-      renderConflictCheckboxes();
-      renderActiveParcelUI();
-      window.closeAddScenario();
-      showToast(`Жаңа нүкте қосылды: ${cad} (${calc.safety}% — ${calc.riskLabel})`, "success");
-    };
-
-    // =========================================================================
-    // 5. CLOUD FIRESTORE + LOCALSTORAGE INSPECTION HISTORY (CLEAN & CLOSABLE)
-    // =========================================================================
-    let inspectionHistoryCache = [];
-
-    function getHistoryStorageKey() {
-      return currentUser?.uid ? `geocheck_history_${currentUser.uid}` : "geocheck_history_local";
-    }
-
-    async function saveInspectionToHistory(entry) {
-      const localKey = getHistoryStorageKey();
-      const prev = JSON.parse(localStorage.getItem(localKey) || "[]");
-      const withId = { ...entry, localId: "loc_" + Date.now(), userEmail: currentUser?.email || "" };
-      const next = [withId, ...prev.filter((x) => !(x.cad === entry.cad && x.createdAtIso === entry.createdAtIso))].slice(0, 40);
-      localStorage.setItem(localKey, JSON.stringify(next));
-
-      if (currentUser?.uid) {
-        try {
-          await addDoc(collection(fbDb, "users", currentUser.uid, "inspections"), {
-            ...entry,
-            userEmail: currentUser.email || "",
-            createdAt: serverTimestamp()
-          });
-        } catch (err) {
-          console.warn("Firestore save fallback to local:", err.message);
-        }
-      }
-      await loadInspectionHistory();
-    }
-
-    async function loadInspectionHistory() {
-      const merged = [];
-      const seen = new Set();
-
-      const addUnique = (item) => {
-        const sig = `${item.cad}_${(item.createdAtIso || "").slice(0, 16)}`;
-        if (seen.has(sig)) return;
-        seen.add(sig);
-        merged.push(item);
-      };
-
-      // 1) Firestore (check both current and legacy paths)
-      if (currentUser?.uid) {
-        const paths = [
-          ["users", currentUser.uid, "inspections"],
-          ["artifacts", "geocheck-ai", "users", currentUser.uid, "inspections"]
-        ];
-        for (const segs of paths) {
-          try {
-            const snap = await getDocs(collection(fbDb, ...segs));
-            snap.forEach((d) => {
-              const data = d.data();
-              const iso = data.createdAtIso || (data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : new Date().toISOString());
-              addUnique({ ...data, docId: d.id, fsPath: segs, createdAtIso: iso });
-            });
-          } catch (e) {
-            console.warn("Firestore read skipped:", segs.join("/"), e.message);
-          }
-        }
-      }
-
-      // 2) LocalStorage (current user + legacy keys)
-      const localKeys = [getHistoryStorageKey(), "geocheck_history_local", "geocheck_inspection_history"];
-      localKeys.forEach((k) => {
-        try {
-          const arr = JSON.parse(localStorage.getItem(k) || "[]");
-          if (Array.isArray(arr)) arr.forEach((item) => addUnique(item));
-        } catch {}
-      });
-
-      merged.sort((a, b) => new Date(b.createdAtIso || 0) - new Date(a.createdAtIso || 0));
-      inspectionHistoryCache = merged;
-      renderInspectionHistory();
-    }
-
-    function renderInspectionHistory() {
-      const list = document.getElementById("historyList");
-      if (!list) return;
-      if (!inspectionHistoryCache.length) {
-        list.innerHTML = `<div class="p-5 rounded-2xl bg-white border border-slate-200 text-center text-xs text-slate-500">Әзірге сақталған тексеру жоқ. <b>«⚡ ЖИ арқылы тексеруді бастау»</b> батырмасын басыңыз.</div>`;
-        return;
-      }
-      list.innerHTML = inspectionHistoryCache.map((item, idx) => {
-        const dt = item.createdAtIso ? new Date(item.createdAtIso).toLocaleString("kk-KZ", { dateStyle: "short", timeStyle: "short" }) : "";
-        const badgeCls = (item.safety || 80) >= 80
-          ? "bg-emerald-100 text-emerald-800"
-          : (item.safety || 80) >= 60
-          ? "bg-amber-100 text-amber-800"
-          : "bg-rose-100 text-rose-800";
-        return `
-          <div class="p-3.5 rounded-2xl bg-white border border-slate-200 hover:border-indigo-400 shadow-xs transition space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <button type="button" onclick="loadInspectionFromHistory(${idx})" class="font-mono text-xs font-extrabold text-indigo-700 hover:underline text-left">${item.cad || "—"}</button>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${badgeCls}">${item.safety ?? 85}%</span>
-            </div>
-            <div class="text-[11px] text-slate-700 font-semibold truncate">${item.address || item.district || ""}</div>
-            <div class="flex items-center justify-between text-[10px] text-slate-400">
-              <span>${dt}</span>
-              <div class="flex items-center gap-2">
-                <span class="font-mono font-bold text-slate-700">${formatKzt(item.mlPrice || 0)}</span>
-                <button type="button" onclick="deleteHistoryItem(${idx})" class="text-rose-500 hover:text-rose-700 font-bold" title="Өшіру">✕</button>
-              </div>
-            </div>
-          </div>`;
-      }).join("");
-    }
-
-    window.toggleHistory = (forceState) => {
-      const sb = document.getElementById("historySidebar");
-      const bd = document.getElementById("historyBackdrop");
-      if (!sb) return;
-      const isClosed = sb.classList.contains("translate-x-full");
-      const open = typeof forceState === "boolean" ? forceState : isClosed;
-      sb.classList.toggle("translate-x-full", !open);
-      if (bd) bd.classList.toggle("hidden", !open);
-      if (open) loadInspectionHistory();
-    };
-
-    window.loadInspectionFromHistory = (idx) => {
-      const item = inspectionHistoryCache[idx];
-      if (!item) return;
-      const preset = Object.values(PARCEL_PRESETS).find((p) => p.cad === item.cad);
-      if (preset) {
-        activeParcel = { ...preset };
-      } else {
-        activeParcel = {
-          ...activeParcel,
-          cad: item.cad,
-          district: item.district || activeParcel.district,
-          areaHa: item.areaHa || 0.1,
-          safety: item.safety || 85,
-          riskLabel: item.riskLabel || "Тексерілді",
-          lat: item.lat || activeParcel.lat,
-          lng: item.lng || activeParcel.lng,
-          address: item.address || item.district || ""
-        };
-      }
-      renderActiveParcelUI();
-      window.toggleHistory(false);
-      showToast(`Тарихтан ашылды: ${item.cad}`, "info");
-    };
-
-    window.deleteHistoryItem = async (idx) => {
-      const item = inspectionHistoryCache[idx];
-      if (!item) return;
-      if (item.docId && item.fsPath) {
-        try {
-          await deleteDoc(doc(fbDb, ...item.fsPath, item.docId));
-        } catch {}
-      }
-      const key = getHistoryStorageKey();
-      const arr = JSON.parse(localStorage.getItem(key) || "[]").filter((x) => x.cad !== item.cad || x.createdAtIso !== item.createdAtIso);
-      localStorage.setItem(key, JSON.stringify(arr));
-      await loadInspectionHistory();
-    };
-
-    window.clearInspectionHistory = async () => {
-      localStorage.removeItem(getHistoryStorageKey());
-      localStorage.removeItem("geocheck_history_local");
-      localStorage.removeItem("geocheck_inspection_history");
-      if (currentUser?.uid) {
-        try {
-          const snap = await getDocs(collection(fbDb, "users", currentUser.uid, "inspections"));
-          for (const d of snap.docs) await deleteDoc(d.ref);
-        } catch {}
-      }
-      inspectionHistoryCache = [];
-      renderInspectionHistory();
-      showToast("Тексеру тарихы тазартылды", "info");
-    };
-
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        window.toggleHistory(false);
-        window.toggleNotificationCenter(false);
-        window.closeAddScenario();
-        window.closeContractModal();
-        window.closeApiKeyModal();
-        window.closeReportGeneratorModal();
-      }
-    });
-
-    // =========================================================================
-    // 6. GIS MAP (LEAFLET + ЕГКН map.gov4c.kz PIN & BIND)
-    // =========================================================================
-    let gisMap = null;
-    let streetLayer = null;
-    let satLayer = null;
-    let egknGridLayer = null;
-    let seismicLayer = null;
-    let parcelPoly = null;
-    let parcelMarker = null;
-    let redLineOverlay = null;
-    let lastSearchedPoint = null;
-
-    function initGisMap() {
-      if (gisMap) return;
-      gisMap = L.map("gisMap", { zoomControl: true }).setView([activeParcel.lat, activeParcel.lng], 15);
-      streetLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(gisMap);
-      satLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, attribution: "© Esri" });
-
-      gisMap.on("click", (e) => {
-        const { lat, lng } = e.latlng;
-        lastSearchedPoint = { lat, lng, address: `Картадан таңдалған (${lat.toFixed(5)}, ${lng.toFixed(5)})` };
-        document.getElementById("pinSearchInput").value = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
-        if (parcelMarker) parcelMarker.setLatLng([lat, lng]);
-        document.getElementById("mapCoordChip").textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
-        showToast("Нүкте белгіленді. Кадастрға сақтау үшін «📌 Нүктені бекіту» басыңыз.", "info");
-      });
-
-      updateGisMap();
-    }
-
-    function updateGisMap() {
-      if (!gisMap) return;
-      const { lat, lng, areaHa, redLineMeters, cad } = activeParcel;
-      const pts = computeParcelPolygon(lat, lng, areaHa);
-      if (parcelPoly) gisMap.removeLayer(parcelPoly);
-      if (parcelMarker) gisMap.removeLayer(parcelMarker);
-      if (redLineOverlay) gisMap.removeLayer(redLineOverlay);
-
-      const polyColor = redLineMeters > 0 ? "#e11d48" : "#4f46e5";
-      parcelPoly = L.polygon(pts, { color: polyColor, weight: 2.5, fillColor: polyColor, fillOpacity: 0.22 }).addTo(gisMap);
-      parcelMarker = L.marker([lat, lng]).addTo(gisMap).bindPopup(`<b>${cad}</b><br/>${activeParcel.address}`);
-
-      if (redLineMeters > 0) {
-        redLineOverlay = L.polyline([[pts[0][0] + 0.00015, pts[0][1] - 0.0004], [pts[1][0] - 0.0001, pts[1][1] + 0.0004]], {
-          color: "#ef4444", weight: 3, dashArray: "8, 6"
-        }).addTo(gisMap);
-      }
-      gisMap.setView([lat, lng], 16);
-    }
-
-    window.setMapLayer = (mode) => {
-      if (!gisMap) return;
-      const sBtn = document.getElementById("mapStreetBtn");
-      const satBtn = document.getElementById("mapSatBtn");
-      if (mode === "satellite") {
-        gisMap.removeLayer(streetLayer);
-        satLayer.addTo(gisMap);
-        satBtn.className = "px-2.5 py-1 rounded-lg bg-white text-slate-900 font-extrabold shadow-xs";
-        sBtn.className = "px-2.5 py-1 rounded-lg text-slate-600 font-bold";
-      } else {
-        gisMap.removeLayer(satLayer);
-        streetLayer.addTo(gisMap);
-        sBtn.className = "px-2.5 py-1 rounded-lg bg-white text-slate-900 font-extrabold shadow-xs";
-        satBtn.className = "px-2.5 py-1 rounded-lg text-slate-600 font-bold";
-      }
-    };
-
-    window.toggleEgknCadastreGrid = () => {
-      if (!gisMap) return;
-      const btn = document.getElementById("layerEgknGridBtn");
-      if (egknGridLayer) {
-        gisMap.removeLayer(egknGridLayer);
-        egknGridLayer = null;
-        btn.className = "px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 font-bold transition";
-      } else {
-        const lines = [];
-        const baseLat = Math.floor(activeParcel.lat * 1000) / 1000;
-        const baseLng = Math.floor(activeParcel.lng * 1000) / 1000;
-        for (let i = -8; i <= 8; i++) {
-          lines.push(L.polyline([[baseLat + i * 0.001, baseLng - 0.01], [baseLat + i * 0.001, baseLng + 0.01]], { color: "#0ea5e9", weight: 1, opacity: 0.45, dashArray: "4,4" }));
-          lines.push(L.polyline([[baseLat - 0.01, baseLng + i * 0.0012], [baseLat + 0.01, baseLng + i * 0.0012]], { color: "#0ea5e9", weight: 1, opacity: 0.45, dashArray: "4,4" }));
-        }
-        egknGridLayer = L.layerGroup(lines).addTo(gisMap);
-        btn.className = "px-2.5 py-1 rounded-xl bg-indigo-600 text-white font-bold transition";
-      }
-    };
-
-    window.toggleGisOverlay = (type) => {
-      if (!gisMap) return;
-      if (type === "seismic") {
-        const btn = document.getElementById("layerSeismicBtn");
-        if (seismicLayer) {
-          gisMap.removeLayer(seismicLayer);
-          seismicLayer = null;
-          btn.className = "px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-700 font-bold transition";
-        } else {
-          seismicLayer = L.polyline([[43.195, 76.81], [43.218, 76.90], [43.232, 76.98]], { color: "#f43f5e", weight: 4, opacity: 0.65, dashArray: "10,6" }).addTo(gisMap);
-          btn.className = "px-2.5 py-1 rounded-xl bg-rose-600 text-white font-bold transition";
-        }
-      } else if (type === "aqi") {
-        showToast(`Ауа сапасы (${activeParcel.district}): ${document.getElementById("aqiBadgeVal").textContent}`, "info");
-      }
-    };
-
-    window.openOfficialEgknSync = () => {
-      const cad = document.getElementById("cadastralInput").value.trim() || activeParcel.cad;
-      const tmp = document.createElement("textarea");
-      tmp.value = cad;
-      document.body.appendChild(tmp);
-      tmp.select();
-      try { document.execCommand("copy"); } catch {}
-      document.body.removeChild(tmp);
-      window.open("https://map.gov4c.kz/egkn/", "_blank", "noopener,noreferrer");
-      showToast(`Кадастр нөмірі (${cad}) көшірілді! ЕГКН (map.gov4c.kz) ашылды.`, "success");
-    };
-
-    window.searchAndPinLocation = async () => {
-      const q = document.getElementById("pinSearchInput").value.trim();
-      if (!q) return;
-      // Check WGS84 or EPSG:3857 coordinates
-      const m = q.match(/(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)/);
-      if (m) {
-        let a = parseFloat(m[1]), b = parseFloat(m[2]);
-        let lat = a, lng = b;
-        if (Math.abs(a) > 1000 && Math.abs(b) > 1000) {
-          // EPSG:3857 Web Mercator -> WGS84
-          lng = (a * 180) / 20037508.34;
-          lat = (Math.atan(Math.exp((b * Math.PI) / 20037508.34)) * 360) / Math.PI - 90;
-        }
-        lastSearchedPoint = { lat, lng, address: `ЕГКН координат (${lat.toFixed(5)}, ${lng.toFixed(5)})` };
-        activeParcel.lat = lat;
-        activeParcel.lng = lng;
-        updateGisMap();
-        showToast("Координата картадан табылды! «📌 Нүктені бекіту» басыңыз.", "success");
-        return;
-      }
-
-      try {
-        const resp = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent("Алматы, " + q)}`);
-        const data = await resp.json();
-        if (data?.[0]) {
-          const lat = parseFloat(data[0].lat), lng = parseFloat(data[0].lon);
-          lastSearchedPoint = { lat, lng, address: data[0].display_name };
-          activeParcel.lat = lat;
-          activeParcel.lng = lng;
-          updateGisMap();
-          showToast("Мекенжай табылды! Сақтау үшін «📌 Нүктені бекіту» басыңыз.", "success");
-        } else {
-          showToast("Мекенжай табылмады. Көше атын нақтырақ жазыңыз.", "warn");
-        }
-      } catch {
-        showToast("Геокодинг уақытша қолжетімсіз. Картадан нүктені тікелей басыңыз.", "warn");
-      }
-    };
-
-    window.bindPinnedPointToCadastral = () => {
-      const cad = document.getElementById("cadastralInput").value.trim() || activeParcel.cad;
-      const pt = lastSearchedPoint || { lat: activeParcel.lat, lng: activeParcel.lng, address: activeParcel.address };
-      customPinnedPoints[cad] = pt;
-      localStorage.setItem("geocheck_pinned_points_v2", JSON.stringify(customPinnedPoints));
-      activeParcel.lat = pt.lat;
-      activeParcel.lng = pt.lng;
-      activeParcel.address = pt.address;
-      activeParcel.verified = true;
-      activeParcel.trustText = "📌 Қолмен бекітілген (ЕГКН)";
-      renderActiveParcelUI();
-      showToast(`${cad} кадастрына нүкте бекітілді!`, "success");
-    };
-
-    // =========================================================================
-    // 7. WORKSPACE TABS, COMPARE VS, ANALYTICS & AI ASSISTANT
-    // =========================================================================
-    const ALL_TABS = ["gis", "compare", "assistant", "analytics", "digitalTwin", "simulator", "changeDetection", "conflictAI", "legalHistory"];
-
-    window.switchWorkspaceTab = (tab) => {
-      activeTab = tab;
-      ALL_TABS.forEach((t) => {
-        const panel = document.getElementById(`tabPanel-${t}`);
-        const btn = document.getElementById(`tabBtn-${t}`);
-        if (panel) panel.classList.toggle("hidden", t !== tab);
-        if (btn) {
-          const isPro = ["digitalTwin", "simulator", "changeDetection", "conflictAI", "legalHistory"].includes(t);
-          if (isPro) {
-            btn.classList.toggle("active-pro", t === tab);
-          } else {
-            btn.className = t === tab
-              ? "tab-btn py-2.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm transition flex items-center justify-center gap-1.5"
-              : "tab-btn py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-1.5";
-          }
-        }
-      });
-
-      if (tab === "gis" && gisMap) setTimeout(() => gisMap.invalidateSize(), 120);
-      if (tab === "compare") window.runCompareVS();
-      if (tab === "analytics") updateAnalyticsCharts();
-      if (tab === "digitalTwin") { initDigitalTwin(); syncDigitalTwinToParcel(); }
-      if (tab === "simulator") { initConstructionSimulator(); syncSimulatorToParcel(); }
-      if (tab === "changeDetection") { initChangeDetection(); renderChangeDetectionCanvases(); }
-      if (tab === "conflictAI") { initConflictMap(); window.runBoundaryConflictCheck(false); }
-      if (tab === "legalHistory") renderLegalHistory();
-    };
-
-    function populateCompareSelects() {
-      const selA = document.getElementById("compareSelectA");
-      const selB = document.getElementById("compareSelectB");
-      if (!selA || !selB) return;
-      const opts = Object.entries(PARCEL_PRESETS).map(([k, v]) => `<option value="${k}">${v.cad} — ${v.district.split(",")[1] || v.district}</option>`).join("");
-      selA.innerHTML = opts;
-      selB.innerHTML = opts;
-      selA.value = "egkn_ryskulbekova";
-      selB.value = "egkn_dostyk";
-    }
-
-    window.runCompareVS = () => {
-      const a = PARCEL_PRESETS[document.getElementById("compareSelectA").value] || PARCEL_PRESETS.egkn_ryskulbekova;
-      const b = PARCEL_PRESETS[document.getElementById("compareSelectB").value] || PARCEL_PRESETS.egkn_dostyk;
-      const pA = computeMlPrice(a.district, a.areaHa, a.safety);
-      const pB = computeMlPrice(b.district, b.areaHa, b.safety);
-
-      document.getElementById("compColA").textContent = a.cad;
-      document.getElementById("compColB").textContent = b.cad;
-      const winner = a.safety >= b.safety ? a : b;
-      document.getElementById("compareWinnerBanner").textContent = `🏆 AI ұсынысы: ${winner.cad} (${winner.safety}% қауіпсіздік) — тәуекел деңгейі төмен және заңдық тұрғыдан тиімдірек.`;
-
-      const rows = [
-        ["Аудан", a.district, b.district],
-        ["Қауіпсіздік индексі", `${a.safety}% (${a.riskLabel})`, `${b.safety}% (${b.riskLabel})`],
-        ["Жер ауданы", `${a.areaHa} га`, `${b.areaHa} га`],
-        ["Нарықтық құны (ML)", formatKzt(pA), formatKzt(pB)],
-        ["Қызыл сызық", a.geoShort, b.geoShort]
-      ];
-      document.getElementById("compareTableBody").innerHTML = rows.map((r) => `
-        <tr><td class="p-3 font-bold text-slate-700">${r[0]}</td><td class="p-3">${r[1]}</td><td class="p-3">${r[2]}</td></tr>
-      `).join("");
-    };
-
-    let radarChart = null, barChart = null;
-    function updateAnalyticsCharts() {
-      const rCtx = document.getElementById("radarRiskChart");
-      const bCtx = document.getElementById("timeComparisonChart");
-      if (!rCtx || !bCtx || typeof Chart === "undefined") return;
-      if (radarChart) radarChart.destroy();
-      if (barChart) barChart.destroy();
-
-      radarChart = new Chart(rCtx, {
-        type: "radar",
-        data: {
-          labels: ["Заң", "Шекара", "ҚНжЕ", "ЛЭП", "Құжат"],
-          datasets: [{
-            label: activeParcel.cad,
-            data: activeParcel.radar || [90, 88, 92, 90, 91],
-            backgroundColor: "rgba(79, 70, 229, 0.22)",
-            borderColor: "#4f46e5",
-            borderWidth: 2
-          }]
-        },
-        options: { scales: { r: { suggestedMin: 0, suggestedMax: 100 } } }
-      });
-
-      barChart = new Chart(bCtx, {
-        type: "bar",
-        data: {
-          labels: ["Дәстүрлі әдіс (мин)", "GeoCheck AI (мин)"],
-          datasets: [{
-            label: "Тексеру уақыты",
-            data: [25, 0.5],
-            backgroundColor: ["#94a3b8", "#4f46e5"],
-            borderRadius: 10
-          }]
-        },
-        options: { plugins: { legend: { display: false } } }
-      });
-    }
-
-    // AI Chat (Gemini API + Local RAG fallback)
-    window.openApiKeyModal = () => {
-      document.getElementById("geminiApiKeyInput").value = sessionStorage.getItem("geocheck_gemini_key") || "";
-      document.getElementById("apiKeyModal").classList.remove("hidden");
-    };
-    window.closeApiKeyModal = () => document.getElementById("apiKeyModal").classList.add("hidden");
-    window.saveGeminiApiKey = () => {
-      sessionStorage.setItem("geocheck_gemini_key", document.getElementById("geminiApiKeyInput").value.trim());
-      window.closeApiKeyModal();
-      showToast("Gemini API кілті сессияға сақталды.", "success");
-    };
-    window.clearGeminiApiKey = () => {
-      sessionStorage.removeItem("geocheck_gemini_key");
-      document.getElementById("geminiApiKeyInput").value = "";
-      showToast("API кілт өшірілді (Local RAG белсенді).", "info");
-    };
-
-    window.toggleChatWidget = (force) => {
-      const w = document.getElementById("floatingChatWidget");
-      if (!w) return;
-      const open = typeof force === "boolean" ? force : w.classList.contains("hidden");
-      w.classList.toggle("hidden", !open);
-    };
-
-    function renderChatBubbles() {
-      const html = chatMessages.map((m) => `
-        <div class="flex ${m.role === "user" ? "justify-end" : "justify-start"}">
-          <div class="max-w-[85%] px-3.5 py-2.5 rounded-2xl leading-relaxed ${m.role === "user" ? "bg-indigo-600 text-white" : "bg-white border border-slate-200 text-slate-800"}">
-            ${m.text}
-          </div>
-        </div>`).join("");
-      ["embeddedChatMessages", "floatingChatMessages"].forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) { el.innerHTML = html; el.scrollTop = el.scrollHeight; }
-      });
-    }
-
-    async function handleChatQuery(q) {
-      if (!q.trim()) return;
-      chatMessages.push({ role: "user", text: q });
-      renderChatBubbles();
-
-      const key = sessionStorage.getItem("geocheck_gemini_key");
-      let reply = "";
-      if (key) {
-        try {
-          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{
-                parts: [{
-                  text: `Сен GeoCheck AI кеңесшісісің. Ағымдағы учаске: ${activeParcel.cad}, ${activeParcel.address}, аудан ${activeParcel.areaHa} га, қауіпсіздік ${activeParcel.safety}%, ML баға ${formatKzt(currentMlPrice)}, қызыл сызық: ${activeParcel.geoShort}. Пайдаланушы сұрағына сол тілде қысқа әрі нақты жауап бер: ${q}`
-                }]
-              }]
-            })
-          });
-          const data = await resp.json();
-          reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-        } catch {}
-      }
-
-      if (!reply) {
-        const lq = q.toLowerCase();
-        if (lq.includes("баға") || lq.includes("құн") || lq.includes("цен") || lq.includes("price")) {
-          reply = `<b>${activeParcel.cad}</b> учаскесінің ML нарықтық құны — <b>${formatKzt(currentMlPrice)}</b> (${activeParcel.areaHa} га, ${activeParcel.district} ауданының базалық мөлшерлемесі және ${activeParcel.safety}% қауіпсіздік коэффициенті негізінде).`;
-        } else if (lq.includes("қызыл") || lq.includes("красн") || lq.includes("red")) {
-          reply = activeParcel.redLineMeters > 0
-            ? `⚠️ Бұл учаскеде <b>${activeParcel.redLineMeters} м</b> қызыл сызық қиылысуы бар. СНиП РК 3.01-01-2008 бойынша ғимаратты шегіндіріп салу немесе АПЗ арқылы нақтылау қажет.`
-            : `✅ <b>${activeParcel.cad}</b> учаскесінде қызыл сызықпен қиылысу анықталған жоқ (${activeParcel.geoShort}).`;
-        } else {
-          reply = `<b>${activeParcel.cad}</b> (${activeParcel.address}) бойынша қауіпсіздік индексі <b>${activeParcel.safety}%</b> (${activeParcel.riskLabel}). Құрылыс немесе сатып алу алдында eGov Ф-2 анықтамасы мен ЕГКН шекарасын растау ұсынылады.`;
-        }
-      }
-
-      chatMessages.push({ role: "ai", text: reply });
-      renderChatBubbles();
-    }
-
-    window.sendEmbeddedChat = () => {
-      const inp = document.getElementById("embeddedChatInput");
-      handleChatQuery(inp.value);
-      inp.value = "";
-    };
-    window.sendFloatingChat = () => {
-      const inp = document.getElementById("floatingChatInput");
-      handleChatQuery(inp.value);
-      inp.value = "";
-    };
-    window.askQuickPrompt = (txt) => handleChatQuery(txt);
-    window.clearChatHistory = () => {
-      chatMessages = [{ role: "ai", text: "Сәлем! Мен GeoCheck AI ассистентімін. Учаске бойынша кез келген сұрақ қойыңыз." }];
-      renderChatBubbles();
-    };
-
-    // =========================================================================
-    // 8. TOP HERO 3D ISOMETRIC ANIMATION
-    // =========================================================================
-    const PHOTO_DEMO_PARCELS = [
-      { cad: "20-313-089-402", coords: "43.21650°N, 76.91450°E", status: "ML + RAG талдау • 96%" },
-      { cad: "20-315-023-179", coords: "43.21226°N, 76.96871°E", status: "ML + RAG талдау • 89%" },
-      { cad: "20-318-024-118", coords: "43.20350°N, 76.81650°E", status: "ML + RAG талдау • 72%" },
-      { cad: "20-313-036-468", coords: "43.20495°N, 76.87493°E", status: "ML + RAG талдау • 94%" },
-      { cad: "20-312-041-205", coords: "43.22140°N, 76.88910°E", status: "ML + RAG талдау • 91%" },
-      { cad: "20-315-064-118", coords: "43.20980°N, 76.95320°E", status: "ML + RAG талдау • 88%" },
-      { cad: "20-313-036-468", coords: "43.20495°N, 76.87493°E", status: "ML + RAG талдау • 94%" }
-    ];
-    let cineTimer = null, cineCyclePos = 0;
-    const cineOrder = [6, 1, 2, 3, 0, 5];
-
-    window.selectPhotoParcel = (idx, manual = false) => {
-      const item = PHOTO_DEMO_PARCELS[idx] || PHOTO_DEMO_PARCELS[6];
-      document.getElementById("cineTypedCad").textContent = item.cad;
-      document.getElementById("cineTypedCoords").textContent = item.coords;
-      document.getElementById("cineStatusPill").innerHTML = `<span>⚡</span><span>${item.status}</span>`;
-      document.querySelectorAll("#cine3DParcelsSvg .cine-tile").forEach((el) => {
-        const tIdx = Number(el.dataset.idx);
-        el.style.opacity = tIdx === idx ? "1" : "0.84";
-        if (tIdx !== 6) el.classList.toggle("cine-tile-active", tIdx === idx);
-      });
-      if (manual) startCineLoop();
-    };
-
-    function startCineLoop() {
-      if (cineTimer) clearInterval(cineTimer);
-      cineTimer = setInterval(() => {
-        cineCyclePos = (cineCyclePos + 1) % cineOrder.length;
-        window.selectPhotoParcel(cineOrder[cineCyclePos], false);
-      }, 3400);
-    }
-
-    function initCinematicAnimation() {
-      const canvas = document.getElementById("cineParticlesCanvas");
-      if (canvas) {
-        const ctx = canvas.getContext("2d");
-        const pts = Array.from({ length: 38 }, () => ({
-          x: Math.random(), y: Math.random(),
-          vx: (Math.random() - 0.5) * 0.0004, vy: (Math.random() - 0.5) * 0.0004,
-          r: 0.9 + Math.random() * 1.4, phase: Math.random() * 6.28, cyan: Math.random() > 0.35
-        }));
-        const resize = () => { canvas.width = canvas.clientWidth || 760; canvas.height = canvas.clientHeight || 248; };
-        resize();
-        window.addEventListener("resize", resize, { passive: true });
-        const draw = (ms) => {
-          requestAnimationFrame(draw);
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          const t = (ms || 0) * 0.002;
-          pts.forEach((p) => {
-            p.x = (p.x + p.vx + 1) % 1;
-            p.y = (p.y + p.vy + 1) % 1;
-            const a = 0.35 + 0.35 * Math.sin(t + p.phase);
-            ctx.fillStyle = p.cyan ? `rgba(103,232,249,${a.toFixed(2)})` : `rgba(167,139,250,${a.toFixed(2)})`;
-            ctx.beginPath();
-            ctx.arc(p.x * canvas.width, p.y * canvas.height, p.r, 0, Math.PI * 2);
-            ctx.fill();
-          });
-        };
-        requestAnimationFrame(draw);
-      }
-      const vp = document.getElementById("cineViewport");
-      const ly = document.getElementById("cineParallaxLayer");
-      if (vp && ly) {
-        vp.addEventListener("mousemove", (e) => {
-          const r = vp.getBoundingClientRect();
-          const nx = ((e.clientX - r.left) / r.width - 0.5) * 12;
-          const ny = ((e.clientY - r.top) / r.height - 0.5) * 8;
-          ly.style.transform = `translate3d(${nx}px, ${ny}px, 0)`;
-        });
-        vp.addEventListener("mouseleave", () => { ly.style.transform = "translate3d(0,0,0)"; });
-      }
-      window.selectPhotoParcel(6, false);
-      startCineLoop();
-    }
-
-    // =========================================================================
-    // 9. DIGITAL TWIN 3D (THREE.JS)
-    // =========================================================================
-    let twinScene, twinCam, twinRenderer, twinGroup, twinTerrainMesh, twinGridObj, twinVertGroup, twinContourGroup, twinRedlineObj;
-    let twinOrbit = { theta: 0.7, phi: 0.92, radius: 14, dragging: false, lx: 0, ly: 0 };
-    let twinLayers = { terrain: true, grid: true, vertices: true, contours: true, redline: true };
-    let twinVertexCoords = [];
-
-    function initDigitalTwin() {
-      const host = document.getElementById("digitalTwinCanvasHost");
-      if (!host || twinRenderer || typeof THREE === "undefined") return;
-      twinScene = new THREE.Scene();
-      twinScene.background = new THREE.Color(0x040c21);
-      twinCam = new THREE.PerspectiveCamera(45, (host.clientWidth || 600) / (host.clientHeight || 360), 0.1, 200);
-      twinRenderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-      twinRenderer.setSize(host.clientWidth || 600, host.clientHeight || 360);
-      host.innerHTML = "";
-      host.appendChild(twinRenderer.domElement);
-
-      twinScene.add(new THREE.AmbientLight(0x93c5fd, 0.75));
-      const dir = new THREE.DirectionalLight(0x38bdf8, 1.1);
-      dir.position.set(10, 18, 10);
-      twinScene.add(dir);
-
-      twinGroup = new THREE.Group();
-      twinScene.add(twinGroup);
-
-      const tGeo = new THREE.PlaneGeometry(14, 14, 24, 24);
-      const pos = tGeo.attributes.position;
-      for (let i = 0; i < pos.count; i++) {
-        const x = pos.getX(i), y = pos.getY(i);
-        pos.setZ(i, Math.sin(x * 0.45) * 0.35 + Math.cos(y * 0.4) * 0.3);
-      }
-      tGeo.computeVertexNormals();
-      twinTerrainMesh = new THREE.Mesh(tGeo, new THREE.MeshStandardMaterial({ color: 0x0f2956, wireframe: false, roughness: 0.7, metalness: 0.25 }));
-      twinTerrainMesh.rotation.x = -Math.PI / 2;
-      twinGroup.add(twinTerrainMesh);
-
-      twinGridObj = new THREE.GridHelper(14, 14, 0x38bdf8, 0x1e3a8a);
-      twinGridObj.position.y = 0.02;
-      twinGroup.add(twinGridObj);
-
-      const slab = new THREE.Mesh(
-        new THREE.BoxGeometry(5.6, 0.45, 4.4),
-        new THREE.MeshStandardMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.65, roughness: 0.25 })
-      );
-      slab.position.y = 0.35;
-      twinGroup.add(slab);
-
-      const edges = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(5.6, 0.45, 4.4)), new THREE.LineBasicMaterial({ color: 0xe0f2fe }));
-      edges.position.y = 0.35;
-      twinGroup.add(edges);
-
-      twinContourGroup = new THREE.Group();
-      [0.15, 0.35, 0.55].forEach((y, i) => {
-        const ring = new THREE.LineLoop(
-          new THREE.BufferGeometry().setFromPoints([
-            new THREE.Vector3(-3.6 - i * 0.6, y, -2.8 - i * 0.5),
-            new THREE.Vector3(3.6 + i * 0.6, y, -2.8 - i * 0.5),
-            new THREE.Vector3(3.6 + i * 0.6, y, 2.8 + i * 0.5),
-            new THREE.Vector3(-3.6 - i * 0.6, y, 2.8 + i * 0.5)
-          ]),
-          new THREE.LineBasicMaterial({ color: 0x818cf8, transparent: true, opacity: 0.45 })
-        );
-        twinContourGroup.add(ring);
-      });
-      twinGroup.add(twinContourGroup);
-
-      twinVertGroup = new THREE.Group();
-      const corners = [[-2.8, 0.65, -2.2], [2.8, 0.65, -2.2], [2.8, 0.65, 2.2], [-2.8, 0.65, 2.2]];
-      corners.forEach((c, idx) => {
-        const sp = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 16), new THREE.MeshBasicMaterial({ color: idx === 0 ? 0x67e8f9 : 0xa78bfa }));
-        sp.position.set(c[0], c[1], c[2]);
-        sp.userData = { idx };
-        twinVertGroup.add(sp);
-      });
-      twinGroup.add(twinVertGroup);
-
-      twinRedlineObj = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.08, 0.3), new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.7 }));
-      twinRedlineObj.position.set(0, 0.62, -2.5);
-      twinGroup.add(twinRedlineObj);
-
-      const updateCam = () => {
-        twinCam.position.set(
-          twinOrbit.radius * Math.sin(twinOrbit.phi) * Math.sin(twinOrbit.theta),
-          twinOrbit.radius * Math.cos(twinOrbit.phi),
-          twinOrbit.radius * Math.sin(twinOrbit.phi) * Math.cos(twinOrbit.theta)
-        );
-        twinCam.lookAt(0, 0.3, 0);
-      };
-
-      host.addEventListener("pointerdown", (e) => { twinOrbit.dragging = true; twinOrbit.lx = e.clientX; twinOrbit.ly = e.clientY; });
-      window.addEventListener("pointerup", () => { twinOrbit.dragging = false; });
-      window.addEventListener("pointermove", (e) => {
-        if (!twinOrbit.dragging) return;
-        twinOrbit.theta -= (e.clientX - twinOrbit.lx) * 0.008;
-        twinOrbit.phi = Math.max(0.15, Math.min(1.45, twinOrbit.phi - (e.clientY - twinOrbit.ly) * 0.008));
-        twinOrbit.lx = e.clientX;
-        twinOrbit.ly = e.clientY;
-      });
-      host.addEventListener("wheel", (e) => {
-        e.preventDefault();
-        twinOrbit.radius = Math.max(6, Math.min(26, twinOrbit.radius + e.deltaY * 0.01));
-      }, { passive: false });
-
-      window.addEventListener("resize", () => {
-        if (!twinRenderer || !host.clientWidth) return;
-        twinCam.aspect = host.clientWidth / host.clientHeight;
-        twinCam.updateProjectionMatrix();
-        twinRenderer.setSize(host.clientWidth, host.clientHeight);
-      });
-
-      const anim = () => {
-        requestAnimationFrame(anim);
-        if (!twinOrbit.dragging) twinOrbit.theta += 0.002;
-        updateCam();
-        twinRenderer.render(twinScene, twinCam);
-      };
-      anim();
-    }
-
-    function syncDigitalTwinToParcel() {
-      const p = activeParcel;
-      const d = ALMATY_DISTRICTS[p.district] || ALMATY_DISTRICTS["Алматы қ., Бостандық ауданы (20-313)"];
-      document.getElementById("twinAreaPill").textContent = `${p.areaHa.toFixed(2)} га`;
-      document.getElementById("twinInfoCad").textContent = p.cad;
-      document.getElementById("twinInfoElevation").textContent = `${d.elev} м (еңіс 2.1°)`;
-      document.getElementById("twinElevBadge").textContent = `H: ~${d.elev} м`;
-      document.getElementById("twinInfoCoords").textContent = `${p.lat.toFixed(6)}°N, ${p.lng.toFixed(6)}°E`;
-      if (twinRedlineObj) twinRedlineObj.visible = twinLayers.redline && p.redLineMeters > 0;
-
-      const poly = computeParcelPolygon(p.lat, p.lng, p.areaHa);
-      twinVertexCoords = poly.map((pt, i) => ({
-        label: `P${i + 1}`,
-        lat: pt[0],
-        lng: pt[1],
-        elev: (d.elev + i * 0.4).toFixed(1)
-      }));
-
-      document.getElementById("twinVertexButtons").innerHTML = twinVertexCoords.map((v, i) => `
-        <button type="button" onclick="selectTwinVertex(${i})" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-cyan-500/30 text-cyan-200 font-mono text-[10px] font-bold transition">${v.label}</button>
-      `).join("");
-      window.selectTwinVertex(0);
-    }
-
-    window.selectTwinVertex = (idx) => {
-      const v = twinVertexCoords[idx];
-      if (!v) return;
-      document.getElementById("twinVertexTitle").textContent = `Нүкте ${v.label}`;
-      document.getElementById("twinVertexElev").textContent = `${v.elev} м`;
-      document.getElementById("twinVertexCoord").textContent = `${v.lat.toFixed(6)}°N, ${v.lng.toFixed(6)}°E`;
-      if (twinVertGroup) {
-        twinVertGroup.children.forEach((m, i) => m.material.color.setHex(i === idx ? 0x22d3ee : 0xa78bfa));
-      }
-    };
-
-    window.setTwinViewMode = (mode) => {
-      twinOrbit.phi = mode === "2d" ? 0.16 : 0.92;
-      document.getElementById("twinMode3DBtn").className = mode === "3d" ? "px-3 py-1 rounded-lg bg-cyan-500 text-slate-950 text-[11px] font-extrabold transition" : "px-3 py-1 rounded-lg text-slate-300 hover:text-white text-[11px] font-bold transition";
-      document.getElementById("twinMode2DBtn").className = mode === "2d" ? "px-3 py-1 rounded-lg bg-cyan-500 text-slate-950 text-[11px] font-extrabold transition" : "px-3 py-1 rounded-lg text-slate-300 hover:text-white text-[11px] font-bold transition";
-    };
-    window.zoomTwinCamera = (delta) => { twinOrbit.radius = Math.max(6, Math.min(26, twinOrbit.radius + delta)); };
-    window.resetTwinCamera = () => { twinOrbit.theta = 0.7; twinOrbit.phi = 0.92; twinOrbit.radius = 14; };
-    window.toggleTwinLayer = (key) => {
-      twinLayers[key] = !twinLayers[key];
-      const mapObj = { terrain: twinTerrainMesh, grid: twinGridObj, vertices: twinVertGroup, contours: twinContourGroup, redline: twinRedlineObj };
-      if (mapObj[key]) mapObj[key].visible = twinLayers[key];
-      const btn = document.getElementById(`twinLayer-${key}`);
-      if (btn) btn.style.opacity = twinLayers[key] ? "1" : "0.4";
-    };
-
-    // =========================================================================
-    // 10. CONSTRUCTION SIMULATOR 3D
-    // =========================================================================
-    const SIM_TYPES = {
-      house1: { name: "1 қабатты үй", floors: 1, h: 3.6, color: 0x38bdf8, w: 12, d: 10 },
-      house2: { name: "2 қабатты үй", floors: 2, h: 6.8, color: 0x6366f1, w: 14, d: 12 },
-      building3: { name: "3 қабатты ғимарат", floors: 3, h: 10.2, color: 0x8b5cf6, w: 18, d: 14 },
-      office: { name: "Кеңсе ғимараты", floors: 4, h: 14.0, color: 0x0ea5e9, w: 22, d: 16 },
-      commercial: { name: "Коммерциялық нысан", floors: 2, h: 7.5, color: 0x14b8a6, w: 20, d: 14 }
-    };
-    let simType = "house1", simScene, simCam, simRenderer, simParcelMesh, simBuildingMesh;
-    let simOrbit = { theta: 0.65, phi: 0.95, radius: 55, dragging: false, lx: 0, ly: 0 };
-    let simParcelSideM = 64;
-    let savedSimScenarios = JSON.parse(localStorage.getItem("geocheck_sim_scenarios_v2") || "[]");
-
-    function initConstructionSimulator() {
-      const host = document.getElementById("sim3DCanvasHost");
-      if (!host || simRenderer || typeof THREE === "undefined") return;
-      simScene = new THREE.Scene();
-      simScene.background = new THREE.Color(0x040c21);
-      simCam = new THREE.PerspectiveCamera(45, (host.clientWidth || 600) / (host.clientHeight || 350), 0.5, 400);
-      simRenderer = new THREE.WebGLRenderer({ antialias: true });
-      simRenderer.setSize(host.clientWidth || 600, host.clientHeight || 350);
-      host.innerHTML = "";
-      host.appendChild(simRenderer.domElement);
-
-      simScene.add(new THREE.AmbientLight(0x93c5fd, 0.8));
-      const dl = new THREE.DirectionalLight(0xffffff, 0.95);
-      dl.position.set(30, 50, 30);
-      simScene.add(dl);
-      simScene.add(new THREE.GridHelper(120, 24, 0x1e3a8a, 0x0f172a));
-
-      simParcelMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(64, 0.5, 64),
-        new THREE.MeshStandardMaterial({ color: 0x0e7490, transparent: true, opacity: 0.45 })
-      );
-      simParcelMesh.position.y = 0.25;
-      simScene.add(simParcelMesh);
-
-      simBuildingMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(12, 3.6, 10),
-        new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.35 })
-      );
-      simBuildingMesh.position.y = 2.3;
-      simScene.add(simBuildingMesh);
-
-      host.addEventListener("pointerdown", (e) => { simOrbit.dragging = true; simOrbit.lx = e.clientX; simOrbit.ly = e.clientY; });
-      window.addEventListener("pointerup", () => { simOrbit.dragging = false; });
-      window.addEventListener("pointermove", (e) => {
-        if (!simOrbit.dragging) return;
-        simOrbit.theta -= (e.clientX - simOrbit.lx) * 0.008;
-        simOrbit.phi = Math.max(0.2, Math.min(1.45, simOrbit.phi - (e.clientY - simOrbit.ly) * 0.008));
-        simOrbit.lx = e.clientX;
-        simOrbit.ly = e.clientY;
-      });
-
-      const anim = () => {
-        requestAnimationFrame(anim);
-        simCam.position.set(
-          simOrbit.radius * Math.sin(simOrbit.phi) * Math.sin(simOrbit.theta),
-          simOrbit.radius * Math.cos(simOrbit.phi),
-          simOrbit.radius * Math.sin(simOrbit.phi) * Math.cos(simOrbit.theta)
-        );
-        simCam.lookAt(0, 2, 0);
-        simRenderer.render(simScene, simCam);
-      };
-      anim();
-      renderSimScenarios();
-    }
-
-    function syncSimulatorToParcel() {
-      const totalM2 = Math.max(400, Math.round(activeParcel.areaHa * 10000));
-      simParcelSideM = Math.sqrt(totalM2);
-      if (simParcelMesh) {
-        simParcelMesh.geometry.dispose();
-        simParcelMesh.geometry = new THREE.BoxGeometry(simParcelSideM, 0.5, simParcelSideM);
-      }
-      simOrbit.radius = Math.max(36, simParcelSideM * 1.15);
-      window.updateSimFromControls();
-    }
-
-    window.setSimBuildingType = (type) => {
-      simType = type;
-      const cfg = SIM_TYPES[type] || SIM_TYPES.house1;
-      document.getElementById("simWidthSlider").value = cfg.w;
-      document.getElementById("simDepthSlider").value = cfg.d;
-      document.querySelectorAll(".sim-type-btn").forEach((b) => {
-        b.className = b.id === `simType-${type}`
-          ? "sim-type-btn p-2.5 rounded-2xl bg-indigo-600 border border-cyan-400/50 text-left transition"
-          : "sim-type-btn p-2.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-left transition";
-      });
-      window.updateSimFromControls();
-    };
-
-    window.updateSimFromControls = () => {
-      const cfg = SIM_TYPES[simType] || SIM_TYPES.house1;
-      const w = Number(document.getElementById("simWidthSlider").value);
-      const d = Number(document.getElementById("simDepthSlider").value);
-      const rot = Number(document.getElementById("simRotSlider").value);
-      const px = Number(document.getElementById("simPosXSlider").value);
-      const pz = Number(document.getElementById("simPosZSlider").value);
-
-      document.getElementById("simValW").textContent = `${w} м`;
-      document.getElementById("simValD").textContent = `${d} м`;
-      document.getElementById("simValRot").textContent = `${rot}°`;
-      document.getElementById("simValX").textContent = `${px} м`;
-      document.getElementById("simValZ").textContent = `${pz} м`;
-      document.getElementById("simDimsBadge").textContent = `${w}м × ${d}м`;
-
-      const rad = (rot * Math.PI) / 180;
-      const halfSpanX = (Math.abs(w * Math.cos(rad)) + Math.abs(d * Math.sin(rad))) / 2;
-      const halfSpanZ = (Math.abs(w * Math.sin(rad)) + Math.abs(d * Math.cos(rad))) / 2;
-      const limit = simParcelSideM / 2;
-      const outOfBounds = Math.abs(px) + halfSpanX > limit || Math.abs(pz) + halfSpanZ > limit;
-
-      if (simBuildingMesh) {
-        simBuildingMesh.geometry.dispose();
-        simBuildingMesh.geometry = new THREE.BoxGeometry(w, cfg.h, d);
-        simBuildingMesh.position.set(px, 0.5 + cfg.h / 2, pz);
-        simBuildingMesh.rotation.y = rad;
-        simBuildingMesh.material.color.setHex(outOfBounds ? 0xf43f5e : cfg.color);
-      }
-
-      const totalM2 = Math.round(activeParcel.areaHa * 10000);
-      const footM2 = w * d;
-      const freeM2 = Math.max(0, totalM2 - footM2);
-      const ratio = ((footM2 / Math.max(totalM2, 1)) * 100).toFixed(1);
-
-      document.getElementById("simMetricTotal").textContent = `${totalM2.toLocaleString("ru-RU")} м²`;
-      document.getElementById("simMetricFootprint").textContent = `${footM2.toLocaleString("ru-RU")} м²`;
-      document.getElementById("simMetricFree").textContent = `${freeM2.toLocaleString("ru-RU")} м²`;
-      document.getElementById("simMetricRatio").textContent = `${ratio}%`;
-      document.getElementById("simGrossArea").textContent = `${(footM2 * cfg.floors).toLocaleString("ru-RU")} м²`;
-      document.getElementById("simHeightLabel").textContent = `${cfg.h} м (${cfg.floors} қабат)`;
-
-      document.getElementById("simBoundaryAlertOverlay").classList.toggle("hidden", !outOfBounds);
-      const badge = document.getElementById("simComplianceBadge");
-      badge.textContent = outOfBounds ? "⚠️ Шекарадан асты!" : "✓ Шекара ішінде";
-      badge.className = outOfBounds
-        ? "px-2.5 py-0.5 rounded-full bg-rose-500/25 border border-rose-400/50 text-rose-200 text-[10px] font-extrabold"
-        : "px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-extrabold";
-      document.getElementById("simNormativeNote").textContent = outOfBounds
-        ? "⚠️ Ғимарат учаске шекарасынан шығып тұр. Өлшемін немесе орнын түзетіңіз."
-        : "✓ Ғимарат учаске шекарасы ішінде орналасқан.";
-    };
-
-    window.nudgeSimPosition = (dx, dz) => {
-      const ix = document.getElementById("simPosXSlider");
-      const iz = document.getElementById("simPosZSlider");
-      ix.value = Math.max(-35, Math.min(35, Number(ix.value) + dx));
-      iz.value = Math.max(-35, Math.min(35, Number(iz.value) + dz));
-      window.updateSimFromControls();
-    };
-
-    window.resetSimPlacement = () => {
-      document.getElementById("simPosXSlider").value = 0;
-      document.getElementById("simPosZSlider").value = 0;
-      document.getElementById("simRotSlider").value = 0;
-      window.updateSimFromControls();
-    };
-
-    window.saveSimScenario = () => {
-      const cfg = SIM_TYPES[simType];
-      const w = Number(document.getElementById("simWidthSlider").value);
-      const d = Number(document.getElementById("simDepthSlider").value);
-      const totalM2 = Math.round(activeParcel.areaHa * 10000);
-      savedSimScenarios.unshift({
-        id: Date.now(),
-        cad: activeParcel.cad,
-        name: cfg.name,
-        dims: `${w}м × ${d}м`,
-        footprint: w * d,
-        ratio: (((w * d) / Math.max(totalM2, 1)) * 100).toFixed(1)
-      });
-      savedSimScenarios = savedSimScenarios.slice(0, 6);
-      localStorage.setItem("geocheck_sim_scenarios_v2", JSON.stringify(savedSimScenarios));
-      renderSimScenarios();
-      showToast("Құрылыс сценарийі сақталды!", "success");
-    };
-
-    function renderSimScenarios() {
-      document.getElementById("simScenarioCount").textContent = `${savedSimScenarios.length} сценарий`;
-      const grid = document.getElementById("simScenariosGrid");
-      if (!savedSimScenarios.length) {
-        grid.innerHTML = `<div class="col-span-full p-3 rounded-xl bg-white/5 text-[11px] text-slate-400">Салыстыру үшін «+ Сценарий сақтау» батырмасын басыңыз.</div>`;
-        return;
-      }
-      grid.innerHTML = savedSimScenarios.map((s) => `
-        <div class="p-3 rounded-2xl bg-white/5 border border-white/10 text-[11px] space-y-1">
-          <div class="flex justify-between font-extrabold text-white"><span>${s.name}</span><span class="text-cyan-300 font-mono">${s.ratio}%</span></div>
-          <div class="text-slate-400 font-mono text-[10px]">${s.cad} · ${s.dims} (${s.footprint} м²)</div>
-        </div>
-      `).join("");
-    }
-
-    // =========================================================================
-    // 11. AI CHANGE DETECTION (BEFORE/AFTER + TIMELINE)
-    // =========================================================================
-    const CHANGE_DATES = [
-      { label: "2021-06", pct: 26.8, objs: ["Жаңа негізгі ғимарат (+145 м²)", "Қоршау сызығы жаңартылған", "Кіру жолы асфальтталған"] },
-      { label: "2022-09", pct: 18.4, objs: ["Қосалқы құрылыс анықталды (+48 м²)", "Жасыл аймақ ауданы өзгерген"] },
-      { label: "2024-04", pct: 7.2, objs: ["Шатыр жабыны жаңартылған", "Аула абаттандырылған"] }
-    ];
-    let selectedChangeDateIdx = 1;
-    let customBeforeImg = null, customAfterImg = null;
-    let changeHistory = JSON.parse(localStorage.getItem("geocheck_change_hist_v2") || "[]");
-
-    function initChangeDetection() {
-      const btns = document.getElementById("changeTimelineButtons");
-      if (btns && !btns.children.length) {
-        btns.innerHTML = CHANGE_DATES.map((d, i) => `
-          <button type="button" onclick="selectChangeDate(${i})" class="chg-date-btn px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold transition ${i === selectedChangeDateIdx ? "bg-cyan-500 text-slate-950" : "bg-white/10 text-slate-200 hover:bg-white/20"}">${d.label}</button>
-        `).join("");
-      }
-      renderChangeHistory();
-    }
-
-    window.selectChangeDate = (idx) => {
-      selectedChangeDateIdx = idx;
-      document.querySelectorAll(".chg-date-btn").forEach((b, i) => {
-        b.className = `chg-date-btn px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold transition ${i === idx ? "bg-cyan-500 text-slate-950" : "bg-white/10 text-slate-200 hover:bg-white/20"}`;
-      });
-      renderChangeDetectionCanvases();
-    };
-
-    function drawSatScene(canvas, isAfter, dateObj) {
-      if (!canvas) return;
-      const w = canvas.width = canvas.parentElement?.clientWidth || 640;
-      const h = canvas.height = canvas.parentElement?.clientHeight || 320;
-      const ctx = canvas.getContext("2d");
-      const customImg = isAfter ? customAfterImg : customBeforeImg;
-      if (customImg) {
-        ctx.drawImage(customImg, 0, 0, w, h);
-      } else {
-        ctx.fillStyle = isAfter ? "#0c1f3f" : "#0b1a33";
-        ctx.fillRect(0, 0, w, h);
-        ctx.strokeStyle = "rgba(56,189,248,0.16)";
-        for (let x = 0; x < w; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
-        for (let y = 0; y < h; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
-        // Parcel outline
-        ctx.strokeStyle = "#38bdf8";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(w * 0.2, h * 0.18, w * 0.6, h * 0.64);
-        // Existing structure
-        ctx.fillStyle = "#334155";
-        ctx.fillRect(w * 0.28, h * 0.3, w * 0.18, h * 0.24);
-      }
-
-      if (isAfter) {
-        ctx.fillStyle = "rgba(244,63,94,0.28)";
-        ctx.strokeStyle = "#fb7185";
-        ctx.lineWidth = 2;
-        ctx.fillRect(w * 0.52, h * 0.34, w * 0.2, h * 0.26);
-        ctx.strokeRect(w * 0.52, h * 0.34, w * 0.2, h * 0.26);
-        ctx.fillStyle = "#fde047";
-        ctx.font = "bold 11px JetBrains Mono, monospace";
-        ctx.fillText(`AI: +${dateObj.pct}% өзгеріс`, w * 0.52, h * 0.31);
-      }
-    }
-
-    function renderChangeDetectionCanvases() {
-      const d = CHANGE_DATES[selectedChangeDateIdx] || CHANGE_DATES[1];
-      document.getElementById("changeBeforeBadge").textContent = `БҰРЫН: ${d.label}`;
-      document.getElementById("changePercentValue").textContent = `${d.pct}%`;
-      document.getElementById("changePercentBar").style.width = `${Math.min(100, d.pct * 2.5)}%`;
-      document.getElementById("changeObjectsList").innerHTML = d.objs.map((o) => `
-        <div class="p-2 rounded-xl bg-white/5 border border-white/10 text-[11px] text-slate-200">• ${o}</div>
-      `).join("");
-
-      const bc = document.getElementById("changeBeforeCanvas");
-      const ac = document.getElementById("changeAfterCanvas");
-      if (bc && ac) {
-        const w = document.getElementById("changeSliderWrap")?.clientWidth || 640;
-        bc.style.width = `${w}px`;
-        drawSatScene(bc, false, d);
-        drawSatScene(ac, true, d);
-      }
-      drawSatScene(document.getElementById("changeSplitBeforeCanvas"), false, d);
-      drawSatScene(document.getElementById("changeSplitAfterCanvas"), true, d);
-    }
-
-    window.updateBeforeAfterSlider = (val) => {
-      document.getElementById("changeBeforeClip").style.width = `${val}%`;
-      document.getElementById("changeDividerLine").style.left = `${val}%`;
-    };
-    window.setChangeViewMode = (mode) => {
-      document.getElementById("changeSliderWrap").classList.toggle("hidden", mode !== "slider");
-      document.getElementById("changeSplitWrap").classList.toggle("hidden", mode !== "split");
-      document.getElementById("changeModeSliderBtn").className = mode === "slider" ? "px-3 py-1 rounded-lg bg-cyan-500 text-slate-950 font-extrabold transition" : "px-3 py-1 rounded-lg text-slate-300 hover:text-white font-bold transition";
-      document.getElementById("changeModeSplitBtn").className = mode === "split" ? "px-3 py-1 rounded-lg bg-cyan-500 text-slate-950 font-extrabold transition" : "px-3 py-1 rounded-lg text-slate-300 hover:text-white font-bold transition";
-      renderChangeDetectionCanvases();
-    };
-    window.handleCustomChangeUpload = (input, side) => {
-      const f = input.files?.[0];
-      if (!f) return;
-      const img = new Image();
-      img.onload = () => {
-        if (side === "before") customBeforeImg = img;
-        else customAfterImg = img;
-        renderChangeDetectionCanvases();
-        showToast("Сурет жүктелді!", "success");
-      };
-      img.src = URL.createObjectURL(f);
-    };
-    window.runDemoChangeAnalysis = () => {
-      renderChangeDetectionCanvases();
-      showToast("AI өзгерістер талдауы жаңартылды (DEMO).", "info");
-    };
-    window.saveChangeSnapshot = () => {
-      const d = CHANGE_DATES[selectedChangeDateIdx];
-      changeHistory.unshift({ cad: activeParcel.cad, date: d.label, pct: d.pct, savedAt: new Date().toLocaleTimeString("kk-KZ") });
-      changeHistory = changeHistory.slice(0, 10);
-      localStorage.setItem("geocheck_change_hist_v2", JSON.stringify(changeHistory));
-      renderChangeHistory();
-      showToast("Өзгеріс тарихқа сақталды!", "success");
-    };
-    function renderChangeHistory() {
-      const el = document.getElementById("changeHistoryList");
-      if (!el) return;
-      el.innerHTML = changeHistory.length
-        ? changeHistory.map((h) => `<div class="p-2 rounded-xl bg-white/5 text-[10px] font-mono text-slate-300 flex justify-between"><span>${h.cad} (${h.date})</span><b class="text-amber-300">${h.pct}%</b></div>`).join("")
-        : `<div class="text-[10px] text-slate-500">Әзірге сақталған жазба жоқ</div>`;
-    }
-
-    // =========================================================================
-    // 12. BOUNDARY CONFLICT AI
-    // =========================================================================
-    let conflictMap = null, conflictLayerGroup = null;
-
-    function renderConflictCheckboxes() {
-      const box = document.getElementById("conflictParcelCheckboxes");
-      if (!box) return;
-      box.innerHTML = Object.entries(PARCEL_PRESETS).map(([k, p], idx) => `
-        <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-[11px] font-mono font-bold cursor-pointer">
-          <input type="checkbox" class="conflict-chk accent-indigo-600" value="${k}" ${idx < 2 ? "checked" : ""} />
-          <span>${p.cad}</span>
-        </label>
-      `).join("");
-    }
-
-    function initConflictMap() {
-      if (conflictMap) { setTimeout(() => conflictMap.invalidateSize(), 100); return; }
-      conflictMap = L.map("conflictMap").setView([43.21, 76.90], 12);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(conflictMap);
-      conflictLayerGroup = L.layerGroup().addTo(conflictMap);
-    }
-
-    window.runBoundaryConflictCheck = (demoOverlap = false) => {
-      initConflictMap();
-      conflictLayerGroup.clearLayers();
-      const keys = Array.from(document.querySelectorAll(".conflict-chk:checked")).map((c) => c.value);
-      const selected = (keys.length >= 2 ? keys : ["egkn_ryskulbekova", "egkn_dostyk"]).map((k) => PARCEL_PRESETS[k]).filter(Boolean);
-
-      const p1 = selected[0], p2 = demoOverlap
-        ? { ...p1, cad: "20-313-036-469 (DEMO Көрші)", lat: p1.lat + 0.00025, lng: p1.lng + 0.00028 }
-        : selected[1];
-
-      const poly1 = computeParcelPolygon(p1.lat, p1.lng, p1.areaHa);
-      const poly2 = computeParcelPolygon(p2.lat, p2.lng, p2.areaHa);
-      const distM = Math.round(conflictMap.distance([p1.lat, p1.lng], [p2.lat, p2.lng]));
-      const hasConflict = demoOverlap || distM < 45;
-
-      L.polygon(poly1, { color: "#10b981", fillColor: "#10b981", fillOpacity: 0.25 }).addTo(conflictLayerGroup).bindPopup(p1.cad);
-      L.polygon(poly2, { color: hasConflict ? "#e11d48" : "#10b981", fillColor: hasConflict ? "#e11d48" : "#10b981", fillOpacity: 0.28 }).addTo(conflictLayerGroup).bindPopup(p2.cad);
-      conflictMap.fitBounds(L.latLngBounds([...poly1, ...poly2]).pad(0.35));
-
-      const banner = document.getElementById("conflictVerdictBanner");
-      banner.className = hasConflict
-        ? "p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs flex flex-wrap items-center justify-between gap-3 text-rose-900"
-        : "p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs flex flex-wrap items-center justify-between gap-3 text-emerald-900";
-      banner.innerHTML = hasConflict
-        ? `<b>⚠️ ШЕКАРА ҚАБАТТАСУЫ АНЫҚТАЛДЫ (ТЕСТІЛІК DEMO):</b> ${p1.cad} және ${p2.cad} шекаралары ~${Math.max(12, 65 - distM)} м² аймақта қабаттасады.`
-        : `<b>✓ ҚАБАТТАСУ ЖОҚ:</b> Таңдалған учаскелер арасындағы қашықтық ${distM.toLocaleString("ru-RU")} м — шекаралар таза.`;
-
-      document.getElementById("conflictDiffTableBody").innerHTML = `
-        <tr>
-          <td class="p-3 font-mono font-bold">${p1.cad} ↔ ${p2.cad}</td>
-          <td class="p-3 font-mono">${distM.toLocaleString("ru-RU")} м</td>
-          <td class="p-3 font-bold ${hasConflict ? "text-rose-600" : "text-emerald-600"}">${hasConflict ? "Қабаттасу бар" : "Таза"}</td>
-        </tr>`;
-      document.getElementById("conflictExplanationList").innerHTML = hasConflict
-        ? `<li>• Екі учаске полигондарының координаталық проекциясы қиылысып тұр (DEMO).</li><li>• Нақты жағдайда геодезист шақырып, жерге орналастыру жобасын түзету қажет.</li>`
-        : `<li>• Барлық бұрыштық координаталар бір-бірінен жеткілікті қашықтықта орналасқан.</li><li>• Кадастрлық қабаттасу тәуекелі анықталған жоқ.</li>`;
-
-      if (hasConflict) pushSmartNotification("Шекара қақтығысы (DEMO)", `${p1.cad} және ${p2.cad} арасында қабаттасу анықталды.`, "warn");
-    };
-
-    window.loadDemoOverlapCase = () => window.runBoundaryConflictCheck(true);
-    window.exportConflictPDF = () => window.openReportGeneratorModal();
-
-    // =========================================================================
-    // 13. LEGAL HISTORY TIMELINE
-    // =========================================================================
-    let legalRecordsByCad = JSON.parse(localStorage.getItem("geocheck_legal_hist_v2") || "{}");
-
-    function renderLegalHistory() {
-      const cad = activeParcel.cad;
-      document.getElementById("legalHistoryCadBadge").textContent = cad;
-      const custom = legalRecordsByCad[cad] || [];
-      const base = [{
-        date: new Date().toISOString().slice(0, 10),
-        type: "Ағымдағы тексеру",
-        status: activeParcel.verified ? "Расталған" : "Алдын ала",
-        note: `GeoCheck AI тексеруі: ${activeParcel.address} (${activeParcel.areaHa} га, ${activeParcel.safety}% қауіпсіздік).`
-      }];
-      const all = [...custom, ...base];
-      document.getElementById("legalHistoryTimeline").innerHTML = all.map((r) => `
-        <div class="relative bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs space-y-1">
-          <span class="absolute -left-[31px] top-4 w-3 h-3 rounded-full bg-indigo-600 ring-4 ring-white"></span>
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <b class="text-slate-900">${r.type}</b>
-            <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-bold">${r.status}</span>
-              <span class="font-mono text-[10px] text-slate-500">${r.date}</span>
-            </div>
-          </div>
-          <p class="text-slate-600">${r.note}</p>
-        </div>
-      `).join("");
-    }
-
-    window.toggleLegalEventForm = (force) => {
-      const el = document.getElementById("legalEventFormBox");
-      const open = typeof force === "boolean" ? force : el.classList.contains("hidden");
-      el.classList.toggle("hidden", !open);
-      if (open) document.getElementById("legalEvtDate").value = new Date().toISOString().slice(0, 10);
-    };
-
-    window.addLegalHistoryRecord = () => {
-      const note = document.getElementById("legalEvtNote").value.trim();
-      if (!note) return showToast("Түсініктеме жазыңыз", "warn");
-      const cad = activeParcel.cad;
-      legalRecordsByCad[cad] = legalRecordsByCad[cad] || [];
-      legalRecordsByCad[cad].unshift({
-        type: document.getElementById("legalEvtType").value,
-        date: document.getElementById("legalEvtDate").value || new Date().toISOString().slice(0, 10),
-        status: document.getElementById("legalEvtStatus").value,
-        note
-      });
-      localStorage.setItem("geocheck_legal_hist_v2", JSON.stringify(legalRecordsByCad));
-      document.getElementById("legalEvtNote").value = "";
-      window.toggleLegalEventForm(false);
-      renderLegalHistory();
-      showToast("Құқықтық тарихқа жазба қосылды!", "success");
-    };
-
-    // =========================================================================
-    // 14. SMART NOTIFICATION CENTER
-    // =========================================================================
-    let notifications = JSON.parse(localStorage.getItem("geocheck_notifs_v2") || "[]");
-    let notifFilter = "all";
-
-    function pushSmartNotification(title, body, level = "info") {
-      notifications.unshift({ id: Date.now(), title, body, level, read: false, time: new Date().toLocaleTimeString("kk-KZ", { hour: "2-digit", minute: "2-digit" }) });
-      notifications = notifications.slice(0, 30);
-      localStorage.setItem("geocheck_notifs_v2", JSON.stringify(notifications));
-      renderNotifications();
-    }
-
-    function renderNotifications() {
-      const unread = notifications.filter((n) => !n.read).length;
-      const badge = document.getElementById("notifBadgeCount");
-      if (badge) {
-        badge.textContent = unread;
-        badge.classList.toggle("hidden", unread === 0);
-      }
-      document.getElementById("notifSubtitle").textContent = `Оқылмаған хабарламалар: ${unread}`;
-      const list = document.getElementById("notificationList");
-      const shown = notifFilter === "unread" ? notifications.filter((n) => !n.read) : notifications;
-      list.innerHTML = shown.length
-        ? shown.map((n) => `
-          <div onclick="markNotifRead(${n.id})" class="p-3 rounded-2xl border cursor-pointer transition ${n.read ? "bg-white/5 border-white/10 opacity-70" : "bg-indigo-950/80 border-cyan-400/35"}">
-            <div class="flex justify-between items-center text-[11px] font-extrabold text-white"><span>${n.title}</span><span class="text-[10px] font-mono text-slate-400">${n.time}</span></div>
-            <p class="text-[11px] text-slate-300 mt-1">${n.body}</p>
-          </div>`).join("")
-        : `<div class="text-center text-xs text-slate-400 mt-6">Хабарламалар жоқ</div>`;
-    }
-
-    window.toggleNotificationCenter = (force) => {
-      const d = document.getElementById("notificationDrawer");
-      const open = typeof force === "boolean" ? force : d.classList.contains("translate-x-full");
-      d.classList.toggle("translate-x-full", !open);
-      if (open) renderNotifications();
-    };
-    window.setNotificationFilter = (f) => {
-      notifFilter = f;
-      document.getElementById("notifFilterAll").className = f === "all" ? "px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[10px] font-bold" : "px-2.5 py-1 rounded-lg bg-white/5 text-slate-300 text-[10px] font-bold";
-      document.getElementById("notifFilterUnread").className = f === "unread" ? "px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[10px] font-bold" : "px-2.5 py-1 rounded-lg bg-white/5 text-slate-300 text-[10px] font-bold";
-      renderNotifications();
-    };
-    window.markNotifRead = (id) => {
-      const n = notifications.find((x) => x.id === id);
-      if (n) n.read = true;
-      localStorage.setItem("geocheck_notifs_v2", JSON.stringify(notifications));
-      renderNotifications();
-    };
-    window.markAllNotificationsRead = () => {
-      notifications.forEach((n) => (n.read = true));
-      localStorage.setItem("geocheck_notifs_v2", JSON.stringify(notifications));
-      renderNotifications();
-    };
-    window.clearAllNotifications = () => {
-      notifications = [];
-      localStorage.setItem("geocheck_notifs_v2", "[]");
-      renderNotifications();
-    };
-
-    // =========================================================================
-    // 15. CONTRACT MODAL & AI REPORT GENERATOR 2.0 (13-SECTION UTF-8 PDF)
-    // =========================================================================
-    window.openContractModal = () => {
-      const p = activeParcel;
-      document.getElementById("contractBodyContent").innerHTML = `
-        <div id="printableContract" class="space-y-3 text-slate-800 leading-relaxed">
-          <h4 class="text-sm font-extrabold text-center uppercase">АЛДЫН АЛА САТЫП АЛУ-САТУ ШАРТЫ (ЖОБА)</h4>
-          <p><b>Кадастрлық нөмір:</b> ${p.cad} · <b>Аудан:</b> ${p.areaHa} га · <b>Мекенжай:</b> ${p.address}</p>
-          <p><b>Келісілген нарықтық құны (ML бағдар):</b> ${formatKzt(currentMlPrice)}</p>
-          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-1">
-            <b>Сатушыға қойылатын міндетті чек-лист:</b>
-            <div>1. eGov.kz порталынан жаңа Ф-2 (ауыртпалықтар жоқ) анықтамасы бар ма?</div>
-            <div>2. Мемлекеттік акт түпнұсқасы мен ЕГКН (map.gov4c.kz) шекарасы сәйкес пе?</div>
-            <div>3. Жұбайының нотариалды келісімі (некеде болса) дайын ба?</div>
-          </div>
-        </div>`;
-      document.getElementById("contractModal").classList.remove("hidden");
-    };
-    window.closeContractModal = () => document.getElementById("contractModal").classList.add("hidden");
-    window.downloadContractPDF = () => {
-      const el = document.getElementById("printableContract");
-      if (el && typeof html2pdf !== "undefined") {
-        html2pdf().set({ margin: 12, filename: `GeoCheck_Contract_${activeParcel.cad}.pdf`, html2canvas: { scale: 2 } }).from(el).save();
-      }
-    };
-
-    window.openReportGeneratorModal = () => {
-      const p = activeParcel;
-      const nowStr = new Date().toLocaleString("kk-KZ");
-      document.getElementById("reportPreviewContainer").innerHTML = `
-        <div id="proPdfReportSheet" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4 text-xs text-slate-800">
-          <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-            <div>
-              <div class="text-lg font-extrabold text-slate-900">GeoCheck AI 2.0 — Техникалық сараптама есебі</div>
-              <div class="text-[11px] text-slate-500">Тексеру күні: ${nowStr} · Пайдаланушы: ${currentUser?.email || "—"}</div>
-            </div>
-            <div class="px-3 py-1.5 rounded-xl bg-slate-900 text-cyan-300 font-mono font-extrabold">${p.cad}</div>
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><b>Мекенжайы:</b><br/>${p.address}</div>
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><b>WGS84 Координата:</b><br/>${p.lat.toFixed(6)}°N, ${p.lng.toFixed(6)}°E</div>
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><b>Жер ауданы:</b><br/>${p.areaHa} га (${Math.round(p.areaHa * 10000)} м²)</div>
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><b>Нарықтық құны (ML):</b><br/>${formatKzt(currentMlPrice)}</div>
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><b>Қауіпсіздік индексі:</b><br/>${p.safety}% (${p.riskLabel})</div>
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><b>Шекара & Қызыл сызық:</b><br/>${p.geoShort} (${p.geoSub})</div>
-          </div>
-          <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 space-y-1">
-            <b class="text-indigo-900">Gemini RAG AI Қорытындысы:</b>
-            ${p.ragNotes.map((n) => `<div>• ${n.text}</div>`).join("")}
-          </div>
-        </div>`;
-      document.getElementById("reportGeneratorModal").classList.remove("hidden");
-    };
-    window.closeReportGeneratorModal = () => document.getElementById("reportGeneratorModal").classList.add("hidden");
-    window.generateProReportPDF = () => {
-      const sheet = document.getElementById("proPdfReportSheet");
-      if (sheet && typeof html2pdf !== "undefined") {
-        html2pdf().set({ margin: 10, filename: `GeoCheck_Report_${activeParcel.cad}.pdf`, html2canvas: { scale: 2 } }).from(sheet).save();
-        pushSmartNotification("PDF Есеп дайын", `${activeParcel.cad} бойынша 13 бөлімді есеп жүктелді.`, "success");
-      }
-    };
-
-    // =========================================================================
-    // 16. BOTTOM INTERACTIVE 3D MAP (#geoHeroBanner)
-    // =========================================================================
-    let b3Scene, b3Cam, b3Renderer, b3AutoSpin = true;
-    let b3Orbit = { theta: 0.6, phi: 0.95, radius: 16, dragging: false, lx: 0, ly: 0 };
-
-    function initBottom3DMap() {
-      const host = document.getElementById("bottom3DHost");
-      if (!host || b3Renderer || typeof THREE === "undefined") return;
-      b3Scene = new THREE.Scene();
-      b3Scene.background = new THREE.Color(0x040a1a);
-      b3Cam = new THREE.PerspectiveCamera(45, (host.clientWidth || 800) / (host.clientHeight || 360), 0.1, 200);
-      b3Renderer = new THREE.WebGLRenderer({ antialias: true });
-      b3Renderer.setSize(host.clientWidth || 800, host.clientHeight || 360);
-      host.appendChild(b3Renderer.domElement);
-
-      b3Scene.add(new THREE.AmbientLight(0x93c5fd, 0.8));
-      const dl = new THREE.DirectionalLight(0x38bdf8, 1.1);
-      dl.position.set(10, 16, 10);
-      b3Scene.add(dl);
-      b3Scene.add(new THREE.GridHelper(20, 20, 0x38bdf8, 0x1e293b));
-
-      const presetsList = Object.values(PARCEL_PRESETS);
-      const meshes = [];
-      presetsList.forEach((p, idx) => {
-        const h = 0.6 + (p.safety / 100) * 1.8;
-        const m = new THREE.Mesh(
-          new THREE.BoxGeometry(2.4, h, 2.2),
-          new THREE.MeshStandardMaterial({ color: p.safety >= 80 ? 0x22d3ee : p.safety >= 60 ? 0x818cf8 : 0xf43f5e, transparent: true, opacity: 0.85 })
-        );
-        m.position.set((idx - 2) * 3.1, h / 2, (idx % 2 === 0 ? -1 : 1) * 1.4);
-        m.userData = { parcel: p };
-        b3Scene.add(m);
-        meshes.push(m);
-      });
-
-      const raycaster = new THREE.Raycaster();
-      const mouse = new THREE.Vector2();
-      host.addEventListener("pointerdown", (e) => { b3Orbit.dragging = true; b3Orbit.lx = e.clientX; b3Orbit.ly = e.clientY; });
-      window.addEventListener("pointerup", () => { b3Orbit.dragging = false; });
-      window.addEventListener("pointermove", (e) => {
-        if (!b3Orbit.dragging) return;
-        b3Orbit.theta -= (e.clientX - b3Orbit.lx) * 0.008;
-        b3Orbit.phi = Math.max(0.25, Math.min(1.4, b3Orbit.phi - (e.clientY - b3Orbit.ly) * 0.008));
-        b3Orbit.lx = e.clientX;
-        b3Orbit.ly = e.clientY;
-      });
-      host.addEventListener("click", (e) => {
-        const rect = host.getBoundingClientRect();
-        mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-        mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-        raycaster.setFromCamera(mouse, b3Cam);
-        const hits = raycaster.intersectObjects(meshes);
-        if (hits[0]?.object?.userData?.parcel) {
-          const p = hits[0].object.userData.parcel;
-          document.getElementById("bottom3DCad").textContent = p.cad;
-          document.getElementById("bottom3DAddr").textContent = p.address;
-          document.getElementById("bottom3DBadge").textContent = `${p.safety}% ${p.riskLabel}`;
-        }
-      });
-
-      const anim = () => {
-        requestAnimationFrame(anim);
-        if (b3AutoSpin && !b3Orbit.dragging) b3Orbit.theta += 0.003;
-        b3Cam.position.set(
-          b3Orbit.radius * Math.sin(b3Orbit.phi) * Math.sin(b3Orbit.theta),
-          b3Orbit.radius * Math.cos(b3Orbit.phi),
-          b3Orbit.radius * Math.sin(b3Orbit.phi) * Math.cos(b3Orbit.theta)
-        );
-        b3Cam.lookAt(0, 0.8, 0);
-        b3Renderer.render(b3Scene, b3Cam);
-      };
-      anim();
-    }
-
-    window.toggleBottom3DAnim = () => {
-      b3AutoSpin = !b3AutoSpin;
-      document.getElementById("hero3DAnimToggleBtn").textContent = b3AutoSpin ? "⏸ Анимацияны кідірту" : "▶ Анимацияны қосу";
-    };
-    window.resetBottom3DCamera = () => { b3Orbit.theta = 0.6; b3Orbit.phi = 0.95; b3Orbit.radius = 16; };
-
-    // =========================================================================
-    // 17. BOOTSTRAP AFTER GOOGLE LOGIN
-    // =========================================================================
-    function bootWorkspace() {
-      initCinematicAnimation();
-      initGisMap();
-      populateCompareSelects();
-      renderConflictCheckboxes();
-      window.clearChatHistory();
-      renderActiveParcelUI();
-      renderNotifications();
-      initBottom3DMap();
-    }
-  </script>
-</body>
-</html>
+      <div class="relative
